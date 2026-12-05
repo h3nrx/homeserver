@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.0.1 - New icon · 5 Dec 2026
+
+A new default logo in the h3 look: a silver house on black. It shows as the tab icon, the app icon on the phone and on the start page. A logo you uploaded yourself stays.
+
+<details><summary>Deutsch</summary>
+
+Ein neues Standard-Logo im h3-Look: ein silbernes Haus auf Schwarz. Es erscheint als Tab-Icon, als App-Icon am Handy und auf der Startseite. Ein selbst hochgeladenes Logo bleibt.
+
+</details>
+
 ## 1.0.0 - First release · 5 Dec 2026
 
 Homeserver turns an old laptop into your own server: a website, an admin panel, Minecraft, Discord bots and a file host, reachable from anywhere through Tailscale Funnel, set up with one command and kept current with one click.
