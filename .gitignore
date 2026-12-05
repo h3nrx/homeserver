@@ -1,0 +1,9 @@
+.env
+*.env
+panel-data/
+auth.json
+*.local
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
