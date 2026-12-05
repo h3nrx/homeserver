@@ -43,8 +43,6 @@ Homeserver turns an old laptop into your own server: a website, an admin panel, 
 **Install**
 On a fresh Ubuntu Server, one command sets everything up: see [Install](https://github.com/h3nrx/homeserver#install). After that, updates are one click under **Admin → Updates**.
 
-Already running an older version? Install this one once by hand: `sudo bash /usr/local/lib/homeserver/update.sh v1.0.0`. Your files, passwords, bots, music, world and logos stay as they are.
-
 <details><summary>Deutsch</summary>
 
 Homeserver macht aus einem alten Laptop deinen eigenen Server: Website, Admin-Panel, Minecraft, Discord-Bots und ein File Host, über Tailscale Funnel überall erreichbar, mit einem Befehl eingerichtet und mit einem Klick aktuell gehalten.
@@ -85,7 +83,5 @@ Homeserver macht aus einem alten Laptop deinen eigenen Server: Website, Admin-Pa
 
 **Installieren**
 Auf einem frischen Ubuntu Server richtet ein Befehl alles ein: siehe [Installieren](https://github.com/h3nrx/homeserver/blob/main/README.de.md#installieren). Danach sind Updates ein Klick unter **Admin → Updates**.
-
-Läuft bei dir schon eine ältere Version? Installier diese einmal von Hand: `sudo bash /usr/local/lib/homeserver/update.sh v1.0.0`. Dateien, Passwörter, Bots, Musik, Welt und Logos bleiben, wie sie sind.
 
 </details>
