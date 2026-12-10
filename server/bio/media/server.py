@@ -36,6 +36,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import voice
+
 TOKEN = os.environ.get("MEDIA_TOKEN", "")
 FILES = Path(os.environ.get("FILES_DIR", "/files"))
 MUSIC = Path(os.environ.get("MUSIC_DIR", "/music"))
@@ -2344,6 +2346,40 @@ class Handler(BaseHTTPRequestHandler):
                 proc.wait()
             live_slots.release()
 
+    # ---- voice to text ----
+    def voice(self, m: str, p: list[str], qs: dict) -> None:
+        if len(p) == 2 and p[1] == "audio" and m == "POST":
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > voice.MAX_CHUNK:
+                self.close_connection = True
+                raise ValueError("Bad audio piece.")
+            data = self.rfile.read(n)
+            return self.send_json(200, voice.append(p[0], int((qs.get("at") or ["0"])[0]), data))
+        if not p and m == "GET":
+            return self.send_json(200, voice.listing())
+        if not p and m == "POST":
+            self.read_json()
+            return self.send_json(200, voice.create())
+        if p == ["file"] and m == "POST":
+            d = DL / str(self.read_json().get("id", ""))
+            if not ID_RE.match(d.name) or not d.is_dir():
+                raise LookupError("Upload not found.")
+            ins = cv_inputs(d)
+            if len(ins) != 1 or ins[0][0].suffix[1:] not in CV_VID | CV_AUD:
+                raise ValueError("Only audio and video files work here.")
+            return self.send_json(200, voice.from_file(*ins[0], lambda: shutil.rmtree(d, ignore_errors=True)))
+        if len(p) == 1 and m == "GET":
+            return self.send_json(200, voice.read(p[0]))
+        if len(p) == 1 and m == "PATCH":
+            return self.send_json(200, voice.rename(p[0], self.read_json().get("title")))
+        if len(p) == 1 and m == "DELETE":
+            voice.delete(p[0])
+            return self.send_json(200, {"ok": True})
+        if len(p) == 2 and p[1] == "finish" and m == "POST":
+            self.read_json()
+            return self.send_json(200, voice.finish(p[0]))
+        self.send_json(404, {"error": "Not found."})
+
     # ---- panel API ----
     def internal(self, m: str, p: list[str], qs: dict) -> None:
         if p == ["stations"] and m == "GET":
@@ -2369,6 +2405,8 @@ class Handler(BaseHTTPRequestHandler):
         if p == ["downloads"] and m == "GET":
             kind = (qs.get("kind") or ["download"])[0]
             return self.send_json(200, dl_list(kind if kind in ("compress", "convert", "cutout", "upscale") else "download"))
+        if p[:1] == ["voice"]:
+            return self.voice(m, p[1:], qs)
         if p == ["cutout"] and m == "POST":
             return self.send_json(200, new_cutout(self.read_json()))
         if p == ["upscale"] and m == "POST":
@@ -2476,6 +2514,7 @@ def main() -> None:
     threading.Thread(target=clip_worker, daemon=True).start()
     threading.Thread(target=backfill_clips, daemon=True).start()
     dl_load()
+    voice.init(FILES, MODELS, fetch_file, log)
     for _ in range(2):
         threading.Thread(target=dl_worker, daemon=True).start()
     log("ffmpeg", "ok" if shutil.which("ffmpeg") else "MISSING")

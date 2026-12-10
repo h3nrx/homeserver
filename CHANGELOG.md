@@ -2,6 +2,62 @@
 
 Every version of Homeserver, newest first.
 
+## 1.1.0 - Voice to Text · 10 Dec 2026
+
+Two new things and a few fixes: a page for the small tools, and speech to text that runs on your own server.
+
+**Voice to Text (new)**
+- Record up to 12 hours. The text appears while you speak, so only the last few seconds are left when you stop.
+- Stop, pause, copy the text, rename it or save it as a .txt file.
+- Drop voice messages, audio or video files instead; ffmpeg takes the sound out.
+- The speech model runs on the server (Parakeet TDT 0.6b v3, 25 languages, picks the language by itself). The first recording downloads it once (about 640 MB); while it transcribes it needs roughly 1.2 GB of memory.
+- The audio is deleted as soon as the text is done. Only the text stays, until you delete it.
+- Ctrl K finds your transcripts too.
+
+**Useful Tools (new)**
+- New tile on the start page and a page of its own: Voice to Text, File Converter, File Downloader, Background Remover and Image Upscaler now live there.
+- File Tools keeps File Host, Clips and Pastebin. Tile order and hidden tiles work as before.
+
+**Discord bots**
+- Rename and delete bots right from the grid or from the bot's page.
+- If a name is already taken when creating a bot, it gets a free id instead of failing.
+
+**Fixed**
+- Your own bot names are no longer translated into German.
+- The first line of a paste shows up correctly in the list again.
+
+**Update**
+Run **Updates → Install** as usual. The first recording downloads the speech model once; after that it stays on the server. Your files, bots, pastes and settings stay as they are.
+
+<details><summary>Deutsch</summary>
+
+Zwei neue Sachen und ein paar Korrekturen: eine Seite für die kleinen Werkzeuge und Sprache zu Text, das auf deinem eigenen Server läuft.
+
+**Sprache zu Text (neu)**
+- Nimm bis zu 12 Stunden auf. Der Text erscheint schon während du sprichst, beim Stoppen bleiben nur die letzten Sekunden.
+- Stoppen, pausieren, Text kopieren, umbenennen oder als .txt speichern.
+- Zieh stattdessen Sprachnachrichten, Audio- oder Videodateien hinein; ffmpeg holt den Ton heraus.
+- Das Sprachmodell läuft auf dem Server (Parakeet TDT 0.6b v3, 25 Sprachen, erkennt die Sprache selbst). Die erste Aufnahme lädt es einmal herunter (etwa 640 MB); beim Umwandeln braucht es rund 1,2 GB Arbeitsspeicher.
+- Der Ton wird gelöscht, sobald der Text fertig ist. Nur der Text bleibt, bis du ihn löschst.
+- Strg K findet deine Transkripte auch.
+
+**Nützliche Tools (neu)**
+- Neue Kachel auf der Startseite und eine eigene Seite: Sprache zu Text, Datei-Konverter, Downloader, Hintergrund-Entferner und Bild-Upscaler sind jetzt dort.
+- Bei den Datei-Tools bleiben File Host, Clips und Pastebin. Reihenfolge und ausgeblendete Kacheln funktionieren wie vorher.
+
+**Discord-Bots**
+- Bots direkt aus der Übersicht oder auf der Bot-Seite umbenennen und löschen.
+- Ist ein Name beim Anlegen schon vergeben, bekommt der Bot automatisch eine freie ID, statt dass es fehlschlägt.
+
+**Behoben**
+- Eigene Bot-Namen werden nicht mehr ins Deutsche übersetzt.
+- Die erste Zeile eines Pastes erscheint in der Liste wieder richtig.
+
+**Update**
+Im Admin **Updates → Installieren** wie immer. Die erste Aufnahme lädt das Sprachmodell einmal; danach bleibt es auf dem Server. Dateien, Bots, Pastes und Einstellungen bleiben, wie sie sind.
+
+</details>
+
 ## 1.0.1 - New icon · 5 Dec 2026
 
 A new default logo in the h3 look: a silver house on black. It shows as the tab icon, the app icon on the phone and on the start page. A logo you uploaded yourself stays.

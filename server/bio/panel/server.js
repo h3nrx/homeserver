@@ -523,7 +523,10 @@ async function botRoutes(req, res, p, m, url) {
     const { id, name = "" } = await readJson(req);
     if (typeof id !== "string" || !BOT_ID.test(id)) fail(400, "IDs are 2–32 characters: a–z, 0–9, - or _, starting with a letter or number.");
     const clean = String(name).replace(/[\x00-\x1f\x7f]/g, "").trim().slice(0, 64);
-    return send(res, 200, await agent("bot_create", { id, name: clean || id }));
+    const taken = new Set((await agent("bot_list")).bots.map((b) => b.id));
+    let free = id;
+    for (let n = 2; taken.has(free); n++) free = `${id.slice(0, 28)}-${n}`;
+    return send(res, 200, await agent("bot_create", { id: free, name: clean || id }));
   }
   const match = p.match(/^\/api\/bots\/([^/]+)(?:\/(.*))?$/);
   if (!match) fail(404, "Not found.");
@@ -990,6 +993,8 @@ async function globalSearch(raw) {
       title: c.title, sub: `Clip · ${c.views || 0} views`, href: "#clips", open: `/c/${c.id}`, icon: "film" })),
     pastes: async () => (await pastesList()).filter((x) => hit(x.title, x.preview)).map((x) => ({
       title: x.title || "Untitled paste", sub: `Paste · ${x.lines} line${x.lines === 1 ? "" : "s"}`, href: "#paste", open: `/p/${x.id}`, icon: "text" })),
+    voice: async () => (await media("/internal/voice", { timeout: 2500 })).items.filter((v) => hit(v.title, v.preview)).map((v) => ({
+      title: v.title || "Voice recording", sub: "Voice to Text", href: `#voice/${v.id}`, icon: "mic" })),
     music: async () => (await media("/internal/stations", { timeout: 2500 })).stations.filter((s) => hit(s.title)).map((s) => ({
       title: s.title, sub: "Music Radio", href: "#music", icon: "music" })),
     jobs: async () => {
@@ -1014,7 +1019,7 @@ async function globalSearch(raw) {
         title: x.t, sub: "Minecraft plugin", href: "#minecraft/plugins", icon: "plug" }));
     },
   };
-  const LABELS = { files: "File Host", clips: "Clips", pastes: "Pastebin", music: "Music Radio", jobs: "Made with File & Discord Tools",
+  const LABELS = { files: "File Host", clips: "Clips", pastes: "Pastebin", voice: "Voice to Text", music: "Music Radio", jobs: "Made with your tools",
                    bots: "Discord Bots", players: "Minecraft players", plugins: "Minecraft plugins" };
   const results = await Promise.allSettled(Object.entries(sources).map(async ([k, fn]) => [k, await within(4000, fn())]));
   const groups = results.filter((r) => r.status === "fulfilled" && r.value[1].length)
@@ -1025,7 +1030,7 @@ async function globalSearch(raw) {
 /* ============================== Preferences ============================== */
 // Layout of the tile pages (order + hidden tiles), shared by every device.
 const PREFS_FILE = path.join(FILES_DIR, ".panel", "prefs.json");
-const PREF_HUBS = new Set(["home", "filetools", "discord"]);
+const PREF_HUBS = new Set(["home", "filetools", "tools", "discord"]);
 const TILE_ID = /^[a-z0-9-]{1,32}$/;
 async function readPrefs() {
   try { return JSON.parse(await fsp.readFile(PREFS_FILE, "utf8")); }
@@ -1732,11 +1737,11 @@ async function fileRoutes(req, res, p, m, url) {
 const MEDIA_TOKEN = process.env.MEDIA_TOKEN || "";
 const MEDIA_HOST = process.env.MEDIA_HOST || "media";
 const MEDIA_PORT = +(process.env.MEDIA_PORT || 8000);
-function media(p, { method = "GET", body, timeout = 8000 } = {}) {
+function media(p, { method = "GET", body, raw, timeout = 8000 } = {}) {
   return new Promise((resolve, reject) => {
-    const data = body === undefined ? null : Buffer.from(JSON.stringify(body));
+    const data = raw || (body === undefined ? null : Buffer.from(JSON.stringify(body)));
     const headers = { "X-Media-Token": MEDIA_TOKEN };
-    if (data) { headers["Content-Type"] = "application/json"; headers["Content-Length"] = data.length; }
+    if (data) { headers["Content-Type"] = raw ? "application/octet-stream" : "application/json"; headers["Content-Length"] = data.length; }
     const req = http.request({ host: MEDIA_HOST, port: MEDIA_PORT, path: p, method, timeout, headers }, (res) => {
       const parts = [];
       res.on("data", (c) => parts.push(c));
@@ -2260,6 +2265,33 @@ async function cutoutRoutes(req, res, p, m) {
     await fsp.rm(path.join(DOWNLOADS_DIR, mm[1]), { recursive: true, force: true });
     return send(res, 200, { ok: true });
   }
+  fail(404, "Not found.");
+}
+
+/* ============================= Voice to Text ============================= */
+// The browser sends the running recording in small pieces of 16 kHz mono PCM;
+// the media service turns them into text right away.
+async function voiceRoutes(req, res, p, m, url) {
+  if (p === "/api/voice" && m === "GET") return send(res, 200, await media("/internal/voice"));
+  if (p === "/api/voice" && m === "POST") return send(res, 200, await media("/internal/voice", { method: "POST", body: {} }));
+  // a file that was uploaded with the converter's upload
+  if (p === "/api/voice/file" && m === "POST") {
+    const { id } = await readJson(req);
+    if (!DL_ID.test(String(id))) fail(404, "Not found.");
+    try { return send(res, 200, await media("/internal/voice/file", { method: "POST", body: { id } })); }
+    catch (e) { await fsp.rm(path.join(DOWNLOADS_DIR, id), { recursive: true, force: true }); throw e; }
+  }
+  const mm = p.match(/^\/api\/voice\/([^/]+)(?:\/(audio|finish))?$/);
+  if (!mm || !DL_ID.test(mm[1])) fail(404, "Not found.");
+  const at = `/internal/voice/${mm[1]}`;
+  if (mm[2] === "audio" && m === "POST") {
+    const raw = await readBody(req, 900 * 1024);
+    return send(res, 200, await media(`${at}/audio?at=${Math.max(0, Math.floor(+url.searchParams.get("at")) || 0)}`, { method: "POST", raw, timeout: 20000 }));
+  }
+  if (mm[2] === "finish" && m === "POST") return send(res, 200, await media(`${at}/finish`, { method: "POST", body: {} }));
+  if (!mm[2] && m === "GET") return send(res, 200, await media(at));
+  if (!mm[2] && m === "PUT") return send(res, 200, await media(at, { method: "PATCH", body: { title: String((await readJson(req)).title || "").slice(0, 120) } }));
+  if (!mm[2] && m === "DELETE") return send(res, 200, await media(at, { method: "DELETE" }));
   fail(404, "Not found.");
 }
 
@@ -3712,6 +3744,7 @@ async function route(req, res) {
   if (p === "/api/compress" || p.startsWith("/api/compress/")) return compressRoutes(req, res, p, m, url);
   if (p === "/api/convert" || p.startsWith("/api/convert/")) return convertRoutes(req, res, p, m, url);
   if (p === "/api/pastes" || p.startsWith("/api/pastes/")) return pasteRoutes(req, res, p, m);
+  if (p === "/api/voice" || p.startsWith("/api/voice/")) return voiceRoutes(req, res, p, m, url);
   if (p === "/api/training" || p.startsWith("/api/training/")) return trainingRoutes(req, res, p, m);
   if (p === "/api/grades") return gradesRoutes(req, res, p, m);
   if (p === "/api/wallet" || p.startsWith("/api/wallet/")) return walletRoutes(req, res, p, m, url);

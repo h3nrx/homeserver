@@ -72,7 +72,7 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    mem_limit: 2g
+    mem_limit: 3g
     cpus: 2.5
     pids_limit: 256
     tmpfs:

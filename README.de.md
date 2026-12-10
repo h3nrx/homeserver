@@ -65,7 +65,7 @@ Ein alter Laptop in der Schublade ist ein richtig guter Server: Er hat einen Akk
 
 **🧰 Tools**
 - Clips, Pastebin, Musik-Radio
-- Datei-Konverter, Downloader, Hintergrund-Entferner, Bild-Upscaler
+- Nützliche Tools: Sprache zu Text, Datei-Konverter, Downloader, Hintergrund-Entferner, Bild-Upscaler
 - Trainings-Log, Notenrechner, Wallet nur zum Ansehen
 
 **✨ Überall**

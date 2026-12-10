@@ -65,7 +65,7 @@ An old laptop in a drawer is a perfectly good server: it has a battery as a back
 
 **🧰 Tools**
 - Clips, Pastebin, Music Radio
-- File Converter, Downloader, Background Remover, Image Upscaler
+- Useful Tools: Voice to Text, File Converter, Downloader, Background Remover, Image Upscaler
 - Training log, Grade calculator, watch-only Wallet
 
 **✨ Everywhere**
