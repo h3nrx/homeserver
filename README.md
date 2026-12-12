@@ -65,7 +65,7 @@ An old laptop in a drawer is a perfectly good server: it has a battery as a back
 
 **🧰 Tools**
 - Clips, Pastebin, Music Radio
-- Useful Tools: Voice to Text, File Converter, Downloader, Background Remover, Image Upscaler
+- Useful Tools: Image Studio, Voice to Text, File Converter, Downloader, Background Remover, Image Upscaler
 - Training log, Grade calculator, watch-only Wallet
 
 **✨ Everywhere**
@@ -124,6 +124,36 @@ At the end it shows the addresses of your website and admin panel. Restart once 
 
 <br>
 
+## Image Studio
+
+Open **Useful Tools → Image Studio → Hugging Face**. The first release targets Linux x86-64 CPUs. Leave room for the rest of the server. Generation uses up to two CPU cores and an 8 GiB container limit. A model can fit on disk and still run out of memory.
+
+1. Click **SD Turbo** to open [stabilityai/sd-turbo](https://huggingface.co/stabilityai/sd-turbo). Read the model card and license, then install `sd_turbo.safetensors` (about 5.2 GB). Follow the progress in the status card. The server verifies the selected revision and SHA-256.
+2. Select the local file as **Full model**. Try 512 × 512, two steps, CFG 1, sampler `euler_a` and an empty negative prompt. Describe a scene, for example *A blue ceramic mug on a wooden table, soft morning light*. Click **Generate image**.
+3. The first generation fetches a pinned, checksum-verified [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) CPU package from GitHub. Once the files are cached, inference runs locally. Leave the page and return to check progress or cancel. Jobs run one at a time with a two-hour generation limit.
+4. Select a thumbnail and click **PNG** to save it. The gallery holds the latest 24 images in the Docker volume `studio-data`. PNG metadata can include your prompt. Check it before sharing. Delete images in the gallery and remove weights in the model manager.
+
+**Other models.** Search by keyword or paste a Hugging Face repository URL or `owner/model`. The catalog uses the default branch and lists up to 2,000 verifiable GGUF and Safetensors files, up to 8 GiB each for installation. Only public, ungated repositories work. Hugging Face receives searches and model requests. The worker does not send prompts to a hosted inference API.
+
+For separate components install each file, choose **Split** under **Components & settings**, then assign the exact VAE and text encoders required by that model (CLIP-L/G, T5XXL or LLM). Start with the settings on its model card. A file extension does not guarantee architecture support. Diffusers folders, individual shards and LoRA adapters alone are unsuitable. Use only trusted weights. Checksums verify integrity, not trustworthiness.
+
+If generation fails, check that you selected matching files, try a smaller model or lower the resolution. For an unavailable service run `cd ~/bio && docker compose ps studio`. Models are loaded on demand and released after each job.
+
+## Optional Roblox client
+
+The tile stays hidden until the local helper responds. On the Ubuntu server as the normal Homeserver user run
+
+```bash
+bash ~/panel-agent/roblox.sh enable
+```
+
+This installs XFCE, TigerVNC, noVNC, [Sober](https://sober.vinegarhq.org/) and Firefox, enables user services at boot and tries to install the matching MangoHud runtime for FPS limits. It needs sudo for system packages and a separate VNC password (6–8 characters). Choose **n** for view-only. Sober is a third-party client. Hardware and Roblox compatibility vary.
+
+1. From your computer open a tunnel with `ssh -N -L 6083:127.0.0.1:6082 USER@SERVER`. Substitute your Ubuntu user and host. Visit [the local viewer](http://localhost:6083/vnc.html) and connect. Keep ports 5902 and 6082 private.
+2. In the remote desktop terminal run `flatpak run org.vinegarhq.Sober`. Complete setup, sign in and close Sober. For short private invites also run `flatpak run org.mozilla.firefox` and sign in to Roblox there. Use a dedicated Firefox profile. During a short invite the helper reads local Firefox session recovery data to match the redirect.
+3. Open **Useful Tools → Roblox Client**. Paste a game URL or private server invite and click **Join**. The dashboard works after the SSH tunnel closes. Set limits while stopped. CPU is a percentage of the whole machine, RAM uses decimal MB, and zero means no extra limit. Very low RAM can close the game.
+4. **Join again** uses server-local history (40 entries, including private invite targets). **Clear history** removes these entries. Browser history is separate. To stop the optional services and hide the tile run `bash ~/panel-agent/roblox.sh disable`. Installed apps, local data and user lingering remain.
+
 ## Updates
 
 In the admin panel, open **Updates** and click **Install**.
@@ -177,6 +207,7 @@ flowchart LR
   subgraph laptop [Your laptop · Ubuntu Server]
     nginx[nginx · website + files] --> panel[Admin panel · Node.js]
     panel --> media[Media service · Python]
+    panel --> studio[Image Studio · CPU]
     panel -->|fixed actions only| agent[Panel agent · root]
     agent --> mc[Minecraft · Docker]
     agent --> bots[Discord bots]

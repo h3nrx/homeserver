@@ -3744,6 +3744,8 @@ async function route(req, res) {
   if (p === "/api/compress" || p.startsWith("/api/compress/")) return compressRoutes(req, res, p, m, url);
   if (p === "/api/convert" || p.startsWith("/api/convert/")) return convertRoutes(req, res, p, m, url);
   if (p === "/api/pastes" || p.startsWith("/api/pastes/")) return pasteRoutes(req, res, p, m);
+  if (p === "/api/roblox") return robloxRoutes(req, res, m);
+  if (p === "/api/studio" || p.startsWith("/api/studio/")) return studioRoutes(req, res, p, m);
   if (p === "/api/voice" || p.startsWith("/api/voice/")) return voiceRoutes(req, res, p, m, url);
   if (p === "/api/training" || p.startsWith("/api/training/")) return trainingRoutes(req, res, p, m);
   if (p === "/api/grades") return gradesRoutes(req, res, p, m);
@@ -3772,3 +3774,78 @@ setInterval(() => {
   const now = Date.now();
   for (const [t, exp] of sessions) if (exp < now) sessions.delete(t);
 }, 60 * 60 * 1000).unref();
+
+function robloxRequest(action, params) {
+  return new Promise((resolve, reject) => {
+    const client = net.createConnection(path.join(IPC_CMD, "roblox.sock"));
+    let incoming = "";
+    client.setEncoding("utf8");
+    client.setTimeout(8000);
+    client.once("connect", () => client.write(JSON.stringify({ action, ...params }) + "\n"));
+    client.on("data", (part) => {
+      incoming += part;
+      if (incoming.length > 32768) client.destroy(new Error("Oversized Roblox response"));
+      const end = incoming.indexOf("\n");
+      if (end < 0) return;
+      try { resolve(JSON.parse(incoming.slice(0, end))); } catch (e) { reject(e); }
+      client.destroy();
+    });
+    client.once("timeout", () => client.destroy(new Error("Roblox helper timed out")));
+    client.once("close", () => reject(new Error("Roblox helper closed the connection")));
+    client.once("error", reject);
+  });
+}
+async function robloxRoutes(req, res, method) {
+  if (!["GET", "POST", "PUT", "DELETE"].includes(method)) fail(405, "Method not allowed.");
+  let action = method === "GET" ? "status" : method === "POST" ? "join" : method === "PUT" ? "settings" : "stop";
+  let params = {};
+  if (action === "join") {
+    const body = await readJson(req);
+    if (body?.action === "clear_history") {
+      action = "clear_history";
+    } else if (body?.action === "join_again") {
+      if (typeof body.id !== "string" || !/^[a-f0-9]{16}$/.test(body.id)) fail(400, "Join history entry not found.");
+      action = "join_again";
+      params = { id: body.id };
+    } else {
+      const url = body?.url;
+      if (typeof url !== "string" || url.length > 2048) fail(400, "Paste a Roblox game or private server link.");
+      params = { url };
+    }
+  } else if (action === "settings") {
+    params = { limits: await readJson(req) };
+  }
+  let result;
+  try { result = await robloxRequest(action, params); }
+  catch (e) {
+    if (action === "status" && ["ENOENT", "ECONNREFUSED"].includes(e.code)) {
+      return send(res, 200, { enabled: false });
+    }
+    fail(503, "The Roblox helper is unavailable.");
+  }
+  if (result.error) fail(400, result.error);
+  return send(res, 200, result);
+}
+
+
+async function studioRoutes(req, res, route, method) {
+  const name = route.slice('/api/studio'.length);
+  if (!(method === 'GET' && (!name || /^\/\d+-\d+\.png$/.test(name))) &&
+      !(method === 'POST' && !name)) fail(404, "Not found.");
+  const body = method === 'POST' ? JSON.stringify(await readJson(req, 16384)) : '';
+  try {
+    const response = await fetch('http://studio:8012' + (name || '/'), {
+      method, headers: { 'X-Media-Token': MEDIA_TOKEN, 'Content-Type': 'application/json' },
+      body: body || undefined, signal: AbortSignal.timeout(24000), redirect: 'error'
+    });
+    if (response.status === 403) throw Error();
+    if (name && response.ok) {
+      const png = Buffer.from(await response.arrayBuffer());
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(png);
+    }
+    return send(res, response.status, await response.json());
+  } catch {
+    return send(res, 503, { error: 'offline' });
+  }
+}

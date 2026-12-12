@@ -86,6 +86,30 @@ services:
       - __HOME__/files:/files
       - __HOME__/music:/music
 
+  studio:
+    build: ./studio
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 8g
+    memswap_limit: 8g
+    cpus: 2
+    pids_limit: 96
+    logging:
+      driver: none
+    tmpfs:
+      - /tmp:size=512m
+    environment:
+      MEDIA_TOKEN: ${MEDIA_TOKEN:-}
+    volumes:
+      - ./studio:/app:ro
+      - studio-data:/data
+
+volumes:
+  studio-data:
+
 networks:
   mcnet:
     external: true

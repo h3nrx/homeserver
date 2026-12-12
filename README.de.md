@@ -65,7 +65,7 @@ Ein alter Laptop in der Schublade ist ein richtig guter Server: Er hat einen Akk
 
 **🧰 Tools**
 - Clips, Pastebin, Musik-Radio
-- Nützliche Tools: Sprache zu Text, Datei-Konverter, Downloader, Hintergrund-Entferner, Bild-Upscaler
+- Nützliche Tools: Bildstudio, Sprache zu Text, Datei-Konverter, Downloader, Hintergrund-Entferner, Bild-Upscaler
 - Trainings-Log, Notenrechner, Wallet nur zum Ansehen
 
 **✨ Überall**
@@ -124,6 +124,36 @@ Am Ende zeigt er die Adressen von Website und Admin-Panel. Einmal mit `sudo rebo
 
 <br>
 
+## Bildstudio
+
+Öffne **Nützliche Tools → Bildstudio → Hugging Face**. Die erste Version ist für Linux auf x86-64 ausgelegt. Der Dienst darf bis zu zwei CPU-Kerne und 8 GiB RAM nutzen. Plane zusätzlich Speicher für die anderen Dienste ein. Auch ein kleines Modell kann beim Rechnen das RAM-Limit überschreiten.
+
+1. Klicke auf **SD Turbo**, um [stabilityai/sd-turbo](https://huggingface.co/stabilityai/sd-turbo) zu öffnen. Lies die Modellkarte und Lizenz. Installiere dann `sd_turbo.safetensors` (ca. 5,2 GB). Den Fortschritt siehst du in der Statuskarte. Der Server prüft die gewählte Version und die SHA-256-Prüfsumme.
+2. Wähle die lokale Datei als **Komplettmodell**. Beginne mit 512 × 512, zwei Schritten, CFG 1, Sampler `euler_a` und leerem negativem Prompt. Beschreibe dein Motiv, etwa *A blue ceramic mug on a wooden table, soft morning light*. Klicke auf **Bild erzeugen**.
+3. Beim ersten Bild lädt der Server ein festgelegtes CPU-Paket von [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) von GitHub und prüft die Prüfsumme. Danach läuft die Berechnung lokal. Du kannst die Seite verlassen und später den Fortschritt prüfen oder abbrechen. Es läuft jeweils ein Auftrag mit maximal zwei Stunden Rechenzeit.
+4. Wähle ein Vorschaubild aus und speichere es über **PNG**. Die Galerie behält die letzten 24 Bilder im Docker-Volume `studio-data`. Prüfe vor dem Teilen die PNG-Metadaten, sie können deinen Prompt enthalten. Lösche Bilder in der Galerie und entferne Gewichte in der Modellverwaltung.
+
+**Weitere Modelle.** Suche nach Stichwort oder füge eine Hugging-Face-Repository-URL bzw. `Anbieter/Modell` ein. Die Liste zeigt bis zu 2.000 verifizierbare GGUF- und Safetensors-Dateien aus dem Standardbranch. Das Installationslimit liegt bei 8 GiB pro Datei. Es funktionieren nur öffentliche Repositories ohne Zugangsbeschränkung. Hugging Face erhält Suchbegriffe und Modellanfragen. Deine Prompts bleiben auf dem Server.
+
+Installiere bei geteilten Modellen jede benötigte Datei einzeln. Wähle unter **Komponenten & Einstellungen** den Typ **Geteilt** und ordne die passende VAE und Text-Encoder zu (CLIP-L/G, T5XXL oder LLM). Verwende die Einstellungen der Modellkarte. Die Dateiendung allein garantiert keine kompatible Architektur. Diffusers-Ordner, einzelne Teile eines mehrteiligen Modells oder LoRA-Adapter allein reichen nicht aus. Nutze nur vertrauenswürdige Quellen. Die Prüfsumme bestätigt die Dateiübertragung, sagt aber nichts über die Vertrauenswürdigkeit aus.
+
+Prüfe bei Fehlern die Kombination der Dateien und versuche ein kleineres Modell oder eine niedrigere Auflösung. Falls der Dienst nicht erreichbar ist, prüfe ihn mit `cd ~/bio && docker compose ps studio`. Die Software lädt Modelle bei Bedarf und gibt sie nach jeder Berechnung wieder frei.
+
+## Optionaler Roblox-Client
+
+Die Kachel bleibt verborgen, bis der lokale Dienst antwortet. Führe diesen Befehl auf dem Ubuntu-Server als normaler Homeserver-Benutzer aus.
+
+```bash
+bash ~/panel-agent/roblox.sh enable
+```
+
+Das Skript installiert XFCE, TigerVNC, noVNC, [Sober](https://sober.vinegarhq.org/) und Firefox. Es aktiviert den automatischen Start und versucht, die passende MangoHud-Version für das FPS-Limit einzurichten. Für Systempakete brauchst du sudo. Vergib ein separates VNC-Passwort (6–8 Zeichen) und antworte bei „view-only“ mit **n**. Sober ist ein Drittanbieter-Client. Die Kompatibilität hängt von Hardware und Roblox ab.
+
+1. Öffne auf deinem PC mit `ssh -N -L 6083:127.0.0.1:6082 USER@SERVER` einen Tunnel. Ersetze USER und SERVER durch Benutzername und Serveradresse. Öffne [den lokalen Fernzugriff](http://localhost:6083/vnc.html) und verbinde dich. Halte die Ports 5902 und 6082 privat.
+2. Öffne im Fern-Desktop ein Terminal, starte `flatpak run org.vinegarhq.Sober`, richte Sober ein, melde dich an und schließe Sober. Für kurze Privatserver-Links starte zusätzlich `flatpak run org.mozilla.firefox` und melde dich dort bei Roblox an. Verwende ein eigenes Firefox-Profil. Bei kurzen Einladungen liest der Dienst die lokale Firefox-Sitzungswiederherstellung, um die passende Weiterleitung zu finden.
+3. Öffne **Nützliche Tools → Roblox-Client**. Füge einen Spiel- oder Privatserver-Link ein und klicke auf **Beitreten**. Der SSH-Tunnel darf danach geschlossen werden. Ändere Limits bei gestopptem Client. CPU gilt für den gesamten Rechner in Prozent, RAM in dezimalen MB. Null lässt die jeweilige Vorgabe unverändert. Ein niedriges RAM-Limit kann das Spiel beenden.
+4. **Erneut beitreten** nutzt den lokalen Verlauf mit bis zu 40 Einträgen inklusive privater Einladungsziele. **Verlauf löschen** entfernt diese Einträge. Der Browserverlauf ist separat. Mit `bash ~/panel-agent/roblox.sh disable` stoppst du die Dienste und blendest die Kachel aus. Apps, lokale Daten und die Benutzeroption Linger bleiben erhalten.
+
 ## Updates
 
 Im Admin-Panel **Updates** öffnen und **Installieren** klicken.
@@ -177,6 +207,7 @@ flowchart LR
   subgraph laptop [Dein Laptop · Ubuntu Server]
     nginx[nginx · Website + Dateien] --> panel[Admin-Panel · Node.js]
     panel --> media[Media-Dienst · Python]
+    panel --> studio[Image Studio · CPU]
     panel -->|nur feste Aktionen| agent[Panel-Agent · root]
     agent --> mc[Minecraft · Docker]
     agent --> bots[Discord-Bots]

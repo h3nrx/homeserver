@@ -2,6 +2,30 @@
 
 Every version of Homeserver, newest first.
 
+## 1.2.0 - Image Studio & optional Roblox client · 12 Dec 2026
+
+**Image Studio** lives in Useful Tools. Find public Hugging Face repositories, install verified GGUF or Safetensors files and generate PNGs on your own x86-64 CPU. The model guide covers full checkpoints, separate components and an SD Turbo example. Follow live progress, cancel a job and browse the last 24 images.
+
+- The update builds a separate Docker service with a two-core CPU quota and an 8 GiB memory limit. No model is included. The CPU engine is fetched on first use.
+- Check the model license and architecture before installing. Not every Hugging Face model works. Public, ungated repositories only.
+
+**Roblox Client** stays hidden unless enabled. Run `bash ~/panel-agent/roblox.sh enable` as your normal server user and follow the [first sign-in guide](https://github.com/h3nrx/homeserver/blob/v1.2.0/README.md#optional-roblox-client). The optional setup installs a private desktop and Sober. Join games and private servers, check status, set CPU, RAM and FPS limits, and rejoin from local history. Private invitation targets are stored locally until cleared or rotated out.
+
+Install in **Admin → Updates** and sign in again.
+
+<details><summary>Deutsch</summary>
+
+Das **Bildstudio** findest du unter Nützliche Tools. Suche öffentliche Hugging-Face-Repositories, installiere geprüfte GGUF- oder Safetensors-Dateien und erzeuge PNGs auf deiner x86-64-CPU. Die Anleitung erklärt Komplettmodelle, getrennte Komponenten und den Einstieg mit SD Turbo. Verfolge den Fortschritt live, brich Aufträge ab und öffne die letzten 24 Bilder.
+
+- Das Update baut einen separaten Docker-Dienst mit einem Limit von zwei CPU-Kernen und 8 GiB RAM. Es enthält keine Modelle. Die CPU-Software wird beim ersten Einsatz geladen.
+- Prüfe Lizenz und Architektur vor der Installation. Nicht jedes Modell auf Hugging Face ist kompatibel. Es funktionieren nur öffentliche Repositories ohne Zugangsbeschränkung.
+
+Der **Roblox-Client** bleibt bis zur Aktivierung verborgen. Führe `bash ~/panel-agent/roblox.sh enable` als normaler Serverbenutzer aus und folge der [Anleitung zur ersten Anmeldung](https://github.com/h3nrx/homeserver/blob/v1.2.0/README.de.md#optionaler-roblox-client). Die optionale Einrichtung installiert einen privaten Desktop und Sober. Du kannst Spielen und Privatservern beitreten, den Status prüfen, CPU, RAM und FPS begrenzen und über den Verlauf erneut beitreten. Private Einladungsziele bleiben lokal gespeichert, bis sie gelöscht oder durch neuere Einträge verdrängt werden.
+
+Über **Admin → Updates** installieren und erneut anmelden.
+
+</details>
+
 ## 1.1.0 - Voice to Text · 10 Dec 2026
 
 Two new things and a few fixes: a page for the small tools, and speech to text that runs on your own server.
