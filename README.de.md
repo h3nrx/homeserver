@@ -139,6 +139,13 @@ Installiere bei geteilten Modellen jede benötigte Datei einzeln. Wähle unter *
 
 Prüfe bei Fehlern die Kombination der Dateien und versuche ein kleineres Modell oder eine niedrigere Auflösung. Falls der Dienst nicht erreichbar ist, prüfe ihn mit `cd ~/bio && docker compose ps studio`. Die Software lädt Modelle bei Bedarf und gibt sie nach jeder Berechnung wieder frei.
 
+### LoRA verwenden
+
+1. Öffne unter **Bildstudio → Modelle verwalten** ein öffentliches Hugging-Face-Repository. Prüfe Dateityp und Basisangabe. Installiere eine GGUF- oder Safetensors-LoRA. Bei älteren Dateien klicke auf **Erkennen**.
+2. Wähle unter **Basismodell** die LoRA aus. Das Bildstudio liest [Hugging-Face-Modellkarten](https://huggingface.co/docs/hub/model-cards) und erkennt einige gängige Hinweise aus Safetensors-Dateien. Öffne die vorgeschlagene Basis und installiere eine passende Variante. Bei mehreren Varianten oder fehlender Angabe prüfe die Anleitung des Autors und wähle die Basis manuell.
+3. Für unterstützte MOSS-Image-SFT-GGUF-Adapter zeigt **MOSS-Paket prüfen** die fehlenden Bausteine an. Dazu gehören die Diffusionsgewichte Q4_K_S, Qwen3.5 9B Q3_K_S, Flux2-VAE und Tokenizer. Prüfe die Lizenzen vor der Bestätigung. Die vier Dateien sind zusammen ca. 7,6 GiB groß. Für die LoRA und Berechnung kommt weiterer Speicher dazu. Die Installation kann funktionieren, auch wenn die Bilderzeugung das 8-GiB-Limit überschreitet. Bei Abbruch bleiben bereits fertige Dateien erhalten.
+4. Wähle eine LoRA zur Zeit und ihre Stärke (Standard 0,8). Verwende die empfohlenen Schlüsselwörter im Prompt. Die leere Auswahl schaltet die LoRA ab. Das Bildstudio fügt den LoRA-Tag selbst ein. Achte auf die passende Architektur. Dateiformat und Metadaten garantieren keine Kompatibilität.
+
 ## Optionaler Roblox-Client
 
 Die Kachel bleibt verborgen, bis der lokale Dienst antwortet. Führe diesen Befehl auf dem Ubuntu-Server als normaler Homeserver-Benutzer aus.

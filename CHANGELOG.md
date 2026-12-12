@@ -2,6 +2,24 @@
 
 Every version of Homeserver, newest first.
 
+## 1.3.0 - LoRA support in Image Studio · 12 Dec 2026
+
+- Install GGUF or Safetensors LoRAs separately from your base model. Select one adapter and adjust its strength before generating.
+- Image Studio looks up declared base models on Hugging Face. Open a suggestion to choose and install a checkpoint. Use **Identify** for older files. Missing or ambiguous metadata may require manual selection.
+- For supported MOSS Image SFT adapters, review the base, text encoder, VAE and tokenizer together before installing. The package approaches the 8 GiB worker limit before processing overhead. Generation may exceed it.
+
+Update via **Admin → Updates**. Your saved images and model files stay in place.
+
+<details><summary>Deutsch</summary>
+
+- Installiere GGUF- oder Safetensors-LoRAs separat vom Basismodell. Wähle eine LoRA und stelle ihre Stärke vor der Bilderzeugung ein.
+- Das Bildstudio liest die angegebenen Basismodelle auf Hugging Face aus. Öffne einen Vorschlag, um die passende Datei auszuwählen und zu installieren. Für ältere Dateien gibt es **Erkennen**. Bei fehlenden oder mehrdeutigen Angaben kann eine manuelle Auswahl nötig sein.
+- Bei unterstützten MOSS-Image-SFT-LoRAs kannst du Basis, Text-Encoder, VAE und Tokenizer gemeinsam prüfen und installieren. Die Dateien allein liegen nahe am 8-GiB-Limit des Bilddienstes. Bei der Berechnung kann der Speicher ausgehen.
+
+Installiere das Update über **Admin → Updates**. Gespeicherte Bilder und Modelldateien bleiben erhalten.
+
+</details>
+
 ## 1.2.0 - Image Studio & optional Roblox client · 12 Dec 2026
 
 **Image Studio** lives in Useful Tools. Find public Hugging Face repositories, install verified GGUF or Safetensors files and generate PNGs on your own x86-64 CPU. The model guide covers full checkpoints, separate components and an SD Turbo example. Follow live progress, cancel a job and browse the last 24 images.

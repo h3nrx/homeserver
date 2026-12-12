@@ -1778,6 +1778,9 @@ main { padding-bottom: 128px; }
 #v-studio :is(input,textarea,select) { width:100%; min-width:0; padding:11px; font:inherit; font-size:1rem; border:1px solid var(--line); background:var(--panel-2); color:inherit; border-radius:12px; }
 #is-create textarea { resize:vertical; line-height:1.5; }
 #v-studio :is(input,textarea,select):focus { outline:2px solid var(--accent); }
+#is-base { display:grid; gap:8px; overflow-wrap:anywhere; }
+#is-base:empty { display:none; }
+#is-base button { white-space: normal; overflow-wrap: anywhere; }
 #is-stop[hidden] { display:none; }
 .is-row { display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; padding-block:8px; }
 .is-row span, #is-find input { flex:1 1 200px; overflow-wrap:anywhere; }
@@ -2921,7 +2924,7 @@ main { padding-bottom: 128px; }
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/admin/studio.js?v=120"></script>
+<script src="/admin/studio.js?v=130"></script>
 <script>
 "use strict";
 /* ============================== basics ============================== */

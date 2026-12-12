@@ -139,6 +139,13 @@ For separate components install each file, choose **Split** under **Components &
 
 If generation fails, check that you selected matching files, try a smaller model or lower the resolution. For an unavailable service run `cd ~/bio && docker compose ps studio`. Models are loaded on demand and released after each job.
 
+### Using a LoRA
+
+1. Open a public Hugging Face repository under **Image Studio → Manage models**. Check the file type and the base reference next to each adapter. Install a GGUF or Safetensors LoRA. For a file from an earlier version, click **Identify**.
+2. Select the LoRA below **Base model**. Image Studio reads [Hugging Face model card metadata](https://huggingface.co/docs/hub/model-cards) and recognizes some common Safetensors hints. Choose a suggested repository to install a compatible checkpoint. When there are several variants, check the author's instructions. If no base is declared, check the model card and select a base manually.
+3. For supported MOSS Image SFT GGUF adapters, **Check MOSS package** lists the missing Q4_K_S diffusion weights, Qwen3.5 9B Q3_K_S, Flux2 VAE and tokenizer. Check the publishers' licenses before confirming. The four files total about 7.6 GiB. Allow additional memory for the adapter and computation. Installation can succeed even if generation exceeds the 8 GiB worker limit. Completed files remain available after cancellation.
+4. Choose one adapter at a time, adjust strength (default 0.8), and use the trigger words recommended by the author. Leave the selector empty to disable it. Image Studio inserts the LoRA tag itself. Use a matching architecture. The file format and repository tags alone cannot guarantee compatibility.
+
 ## Optional Roblox client
 
 The tile stays hidden until the local helper responds. On the Ubuntu server as the normal Homeserver user run

@@ -72,6 +72,54 @@ class StudioTests(unittest.TestCase):
                 studio.install(request)
             self.assertEqual(list(self.root.iterdir()), [])
 
+    def test_adapter_detection(self):
+        data = {"tags": ["base_model:adapter:demo/base"], "cardData": {"base_model": ["demo/base", "../bad"]}}
+        self.assertEqual(studio.base_repos(data), ["demo/base"])
+        self.assertEqual(studio.classify("demo/test", "weights.gguf", data), "lora")
+        self.assertEqual(studio.classify("demo/test", "example-LoRA-v1.gguf"), "lora")
+        self.assertEqual(studio.classify("demo/test", "vae/flux2-vae.safetensors"), "vae")
+        self.assertEqual(studio.classify("demo/test", "tokenizer/tokenizer.json"), "tokenizer")
+        self.assertEqual(studio.classify("demo/test", "model-00001-of-00002.safetensors"), "other")
+        self.assertEqual(studio.base_repos({"cardData": {"base_model": "runwayml/stable-diffusion-v1-5"}}),
+                         ["stable-diffusion-v1-5/stable-diffusion-v1-5"])
+
+    def test_adapter_generation(self):
+        import json
+        key = "a"*64
+        (self.root / (key + ".json")).write_text(json.dumps(dict(kind="lora", repo="demo/a", file="test.gguf")))
+        path = self.root / (key + ".gguf")
+        path.write_bytes(b"sample")
+        body = dict(parts={"model": "b"*64}, lora=dict(id=key, strength=.8), prompt="a blue mug", negative="")
+        with self.assertRaises(studio.Problem):
+            studio.attach_adapter({**body, "prompt": "<lora:fake:1>"}, self.root, [])
+        with self.assertRaises(studio.Problem):
+            studio.attach_adapter({**body, "lora": dict(id=key, strength=12)}, self.root, [])
+        with self.assertRaises(studio.Problem):
+            studio.attach_adapter({**body, "parts": {"model": key}}, self.root, [])
+        args = []
+        text = studio.attach_adapter(body, self.root, args)
+        self.assertIn("<lora:active:0.800>", text)
+        self.assertIn("--lora-model-dir", args)
+        self.assertEqual((self.root / "adapters/active.gguf").resolve(), path)
+
+    def test_header_detection(self):
+        import json
+        header = json.dumps({"__metadata__": {"ss_base_model_version": "sd_v1-5"},
+                             "unet.lora_down.weight": {}}).encode()
+        path = self.root / "weights.safetensors"
+        path.write_bytes(len(header).to_bytes(8, "little") + header)
+        item = {"kind": "model"}
+        studio.annotate(item, path)
+        self.assertEqual(item["kind"], "lora")
+        self.assertEqual(item["bases"], ["stable-diffusion-v1-5/stable-diffusion-v1-5"])
+
+    def test_bundle(self):
+        with patch.object(studio, "install", side_effect=[studio.Problem("exists"), None]) as mock:
+            studio.bundle({"requests": [{}, {}]})
+            self.assertEqual(mock.call_count, 2)
+        with self.assertRaises(studio.Problem):
+            studio.bundle({"requests": [{}]*5})
+
     def test_paths_and_busy(self):
         with self.assertRaises(studio.Problem):
             studio.action({"action": "erase", "id": "../image.png"})
