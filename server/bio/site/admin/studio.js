@@ -31,10 +31,21 @@ function mountStudio() {
     const roles = ["vae","clip_l","clip_g","t5xxl","llm","tokenizer"];
     const dims = [256,384,512,640,768,896,1024].map(x=>`<option ${x===512?"selected":""}>${x}</option>`).join("");
     view.innerHTML = `
-      <div class="panel-head"><div><h1>${t("Image Studio","Bildstudio")}</h1>
-      <p class="sub">${t("Local generation · 2 CPU cores · 8 GiB limit","Lokale Bilderzeugung · 2 CPU-Kerne · 8 GiB Limit")}</p></div>
-      <span class="pill" id="is-free"></span></div>
-      <details class="card is-guide"><summary>${t("Quick start & model guide","Schnellstart & Modellanleitung")}</summary>
+      <div class="panel-head"><h1>${t("Image Studio","Bildstudio")}</h1>
+        <div class="is-tabs"><button id="is-edit" aria-pressed="true">${icon("image")}${t("Create","Erstellen")}</button>
+        <button id="is-manage" aria-pressed="false">${icon("folder")}${t("Models","Modelle")}</button></div>
+      </div>
+      <section id="is-library" hidden>
+        <div class="card">
+          <div class="is-row"><strong>${t("Find a model","Modell finden")}</strong><small id="is-free"></small></div>
+          <form class="is-row" id="is-find"><input id="is-query" required maxlength="250" placeholder="${t("Name or Hugging Face link","Name oder Hugging-Face-Link")}" aria-label="Hugging Face">
+            <button class="btn primary" type="submit">${t("Search","Suchen")}</button></form>
+          <div class="is-row"><small>${t("Searches go to Hugging Face. Prompts stay local.","Die Suche läuft über Hugging Face. Prompts bleiben lokal.")}</small>
+          <button type="button" class="btn sm" id="is-example">SD Turbo ↗</button></div>
+          <div id="is-results"></div>
+        </div>
+        <div class="card mt"><strong>${t("Installed","Installiert")}</strong><div id="is-models"></div></div>
+        <details class="card mt is-guide"><summary>${t("Quick start & model guide","Schnellstart & Modellanleitung")}</summary>
       <ol>
       <li>${t("Search by keyword or open owner/model. Check the model card and license. Use trusted sources only.","Suche nach Stichwort oder öffne Anbieter/Modell. Prüfe Modellkarte und Lizenz. Verwende nur vertrauenswürdige Quellen.")}</li>
       <li>${t("Example: open stabilityai/sd-turbo and install sd_turbo.safetensors. Choose Full model, 512 × 512, 2 steps, CFG 1, euler_a.","Beispiel: Öffne stabilityai/sd-turbo und installiere sd_turbo.safetensors. Wähle Komplettmodell, 512 × 512, 2 Schritte, CFG 1, euler_a.")}</li>
@@ -43,38 +54,74 @@ function mountStudio() {
       <li>${t("GGUF and Safetensors are file formats. Check architecture support before installing. Adapters and individual shards cannot generate on their own.","GGUF und Safetensors sind Dateiformate. Prüfe die Architektur vorab. Adapter und einzelne Teile mehrteiliger Modelle reichen allein nicht aus.")} <a href="https://github.com/leejet/stable-diffusion.cpp" target="_blank" rel="noreferrer">stable-diffusion.cpp ↗</a></li>
       <li>${t("Describe your image and generate. The first run fetches the engine. You can leave this page. The last 24 PNGs remain on your server.","Beschreibe dein Bild und starte. Beim ersten Mal lädt der Server die Software. Du kannst die Seite verlassen. Die letzten 24 PNGs bleiben auf deinem Server.")}</li>
       </ol></details>
-      <details class="card mt" id="is-library"><summary>Hugging Face · ${t("Manage models","Modelle verwalten")}</summary>
-      <form class="is-row mt" id="is-find"><input id="is-query" required maxlength="250" placeholder="stabilityai/sd-turbo" aria-label="Hugging Face">
-      <button class="btn" type="submit">${t("Search / open","Suchen / öffnen")}</button>
-      <button type="button" class="btn ghost" id="is-example">SD Turbo</button></form>
-      <p class="muted">${t("Public models only. Searches and file requests go to Hugging Face. Prompts stay local.","Nur frei zugängliche Modelle. Suchbegriffe und Dateianfragen gehen an Hugging Face. Prompts bleiben lokal.")}</p>
-      <div id="is-results"></div><div id="is-models"></div></details>
-      <div class="is-work mt">
-      <form class="card" id="is-create">
-      ${field("model",t("Base model","Basismodell"),"")}
-      ${field("lora","LoRA","")}
-      ${num("strength",t("LoRA strength","LoRA-Stärke"),0.01,2,0.8,0.01)}
-      <div id="is-base" aria-live="polite"></div>
-      <label>Prompt<textarea id="is-prompt" rows="4" required maxlength="1500" placeholder="${t("Describe your image…","Beschreibe dein Bild…")}"></textarea></label>
-      <div class="is-pair">${field("width",t("Width","Breite"),dims)}${field("height",t("Height","Höhe"),dims)}
-      ${num("steps",t("Steps","Schritte"),1,60,2)}${num("cfg","CFG",0,25,1,.1)}</div>
-      <details><summary>${t("Components & settings","Komponenten & Einstellungen")}</summary>
-      ${field("type",t("Model type","Modelltyp"),`<option value="model">${t("Full model","Komplettmodell")}</option><option value="diffusion-model">${t("Split","Geteilt")}</option>`)}
-      ${roles.map(k=>field(k,k.toUpperCase(),"")).join("")}
-      <label>${t("Negative prompt","Negativer Prompt")}<textarea id="is-negative" maxlength="1500" rows="2"></textarea></label>
-      ${field("sampler","Sampler","<option>euler_a</option><option>euler</option><option>dpm++2m</option>")}
-      ${num("seed",t("Seed (−1 random)","Seed (−1 zufällig)"),-1,2147483647,-1)}</details>
-      <button class="btn primary" id="is-go" disabled>${t("Generate image","Bild erzeugen")}</button></form>
-      <div><div class="card"><div class="is-row"><strong id="is-phase" role="status"></strong><button class="btn sm" id="is-stop" hidden>${t("Cancel","Abbrechen")}</button></div>
-      <progress id="is-progress" max="100"></progress><details open><summary>Live-Log</summary><pre id="is-log"></pre></details></div>
-      <div id="is-preview" class="card mt"></div></div></div>
-      <div class="is-gallery mt" id="is-gallery"></div>`;
+      </section>
+      <div id="is-editor" class="is-work">
+        <form class="card" id="is-create">
+          <label>${t("Describe your image","Bildbeschreibung")}<textarea id="is-prompt" rows="4" required maxlength="1500" placeholder="${t("A cabin on a lake, pine trees in the morning mist…","Eine Hütte am See, Kiefern im Morgennebel …")}"></textarea></label>
+          <div id="is-source">${field("model",t("Model","Modell"),"")}<button class="btn" type="button" data-library title="${t("Add models","Modelle hinzufügen")}">${icon("plus")}</button></div>
+          <div id="is-first" hidden><strong>${t("Choose your first model","Wähle dein erstes Modell")}</strong>
+            <small>${t("SD Turbo works well with the default settings.","SD Turbo funktioniert mit den Voreinstellungen.")}</small>
+            <div class="is-row"><button type="button" class="btn sm" data-turbo>SD Turbo · ${bytes(5214561328)}</button>
+            <button class="btn ghost sm" type="button" data-library>${t("Browse all","Alle Modelle")} →</button></div>
+          </div>
+          <div id="is-adapter" hidden>${field("lora",t("Style · LoRA","Stil · LoRA"),"")}
+            <label id="is-mix" hidden><span>${t("Strength","Stärke")} <output id="is-value">0.8</output></span>
+            <input id="is-strength" type="range" min="0.01" max="2" step="0.01" value="0.8"></label>
+            <div id="is-base" aria-live="polite"></div>
+          </div>
+          <div><div class="is-row"><span>Format</span><small id="is-dim"></small></div>
+          <div id="is-ratios">${[[512,512,t("Square","Quadrat")],[384,512,t("Portrait","Hochformat")],[512,384,t("Landscape","Querformat")]].map(([w,h,name])=>
+            `<button type="button" data-ratio="${w}x${h}"><i style="width:${w/32}px;height:${h/32}px"></i>${name}</button>`).join("")}</div></div>
+          <details id="is-more"><summary>${t("Advanced","Erweitert")}</summary>
+            <div class="is-pair">${field("width",t("Width","Breite"),dims)}${field("height",t("Height","Höhe"),dims)}
+            ${num("steps",t("Steps","Schritte"),1,60,2)}${num("cfg","CFG",0,25,1,.1)}
+            ${field("sampler","Sampler","<option>euler_a</option><option>euler</option><option>dpm++2m</option>")}
+            ${num("seed",t("Seed (−1 random)","Seed (−1 zufällig)"),-1,2147483647,-1)}</div>
+            <label>${t("Negative prompt","Negativer Prompt")}<textarea id="is-negative" maxlength="1500" rows="2"></textarea></label>
+            <details><summary>${t("Model components","Modellkomponenten")}</summary>
+            ${field("type",t("Model type","Modelltyp"),`<option value="model">${t("Full model","Komplettmodell")}</option><option value="diffusion-model">${t("Split","Geteilt")}</option>`)}
+            <div class="is-pair">${roles.map(k=>field(k,k.toUpperCase(),"")).join("")}</div></details>
+          </details>
+          <button class="btn primary" id="is-go" disabled><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 1 13Q9 12 10 3ZM19 1v7m-3.5-3.5h7"/></svg>${t("Generate image","Bild erzeugen")}</button>
+        </form>
+        <div id="is-output">
+          <div id="is-preview" class="card"></div>
+          <div id="is-gallery" class="is-gallery"></div>
+        </div>
+      </div>
+      <div id="is-status" hidden>
+        <div class="is-row"><strong id="is-phase" role="status"></strong><button class="btn sm" id="is-stop" hidden>${t("Cancel","Abbrechen")}</button></div>
+        <progress id="is-progress" max="100"></progress><details><summary>Live-Log</summary><pre id="is-log"></pre></details>
+      </div>`;
+    function page(library){
+      q("editor").hidden=library;
+      q("library").hidden=!library;
+      q("edit").setAttribute("aria-pressed",String(!library));
+      q("manage").setAttribute("aria-pressed",String(library));
+      if(library) q("query").focus({preventScroll:true});
+      view.scrollIntoView({block:"start"});
+    }
+    q("edit").onclick=()=>page(false);
+    q("manage").onclick=()=>page(true);
+    function size(){
+      const w=q("width").value,h=q("height").value;
+      q("dim").textContent=w+" × "+h;
+      for(const btn of q("ratios").children)btn.setAttribute("aria-pressed",String(btn.dataset.ratio===w+"x"+h));
+    }
+    q("width").onchange=q("height").onchange=size;
+    size();
+    q("strength").oninput=()=>q("value").textContent=q("strength").value;
+    for(const input of q("more").querySelectorAll("input"))input.oninvalid=()=>q("more").open=true;
+    view.insertBefore(q("status"),q("library"));
+    function highlight(){
+      for(const btn of q("gallery").children)btn.setAttribute("aria-pressed",String(btn.dataset.image===selected));
+    }
     const post = body => api("/api/studio",{method:"POST",body});
     const report = e => toast(labels[e.message] || e.message,true);
-    let list, selected, signature, autoOpen=true, pending=false, refreshing=false;
+    let list, selected, signature, pending=false, refreshing=false;
     let localFiles=[], wanted="", autoBase="", jobActive=false, checking=0;
     const labelKind=k=>({lora:"LoRA",vae:"VAE",encoder:"Encoder",tokenizer:"Tokenizer",diffusion:t("Diffusion only","Diffusionsmodell"),other:t("Component / shard","Komponente / Teil")})[k]||t("Model file","Modelldatei");
-    const options=files=>files.map(m=>`<option value="${esc(m.id)}">${esc(m.repo+" / "+m.file)}</option>`).join("");
+    const options=files=>files.map(m=>`<option value="${esc(m.id)}" title="${esc(m.repo+" / "+m.file)}">${esc(m.file.split("/").pop())}</option>`).join("");
     const current=id=>localFiles.find(x=>x.id===id);
     const bases=m=>m?.bases||[];
     const moss=m=>bases(m).find(x=>/\/moss-image-sft-gguf$/i.test(x));
@@ -83,6 +130,7 @@ function mountStudio() {
     function configureParts(){
       const main=current(q("model").value);
       if(!main)return;
+      if(main.repo==="stabilityai/sd-turbo"){q("steps").value=2;q("cfg").value=1;q("sampler").value="euler_a";}
       q("type").value=main.kind==="diffusion"?"diffusion-model":"model";
       for(const role of roles) q(role).value="";
       if(/\/moss-image-sft-gguf$/i.test(main.repo)){
@@ -110,7 +158,7 @@ function mountStudio() {
         q("model").value=(matches.find(x=>x.file==="MOSS-Image-SFT-Q4_K_S.gguf")||matches[0]).id;
         configureParts();
       }
-      q("strength").disabled=!adapter;
+      q("strength").disabled=q("mix").hidden=!adapter;
       q("base").innerHTML=adapter ? (refs.length?
         `<small>${t("Declared base","Angegebene Basis")}</small>`+refs.map(repo=>`<button type="button" class="btn sm ghost" data-base="${esc(repo)}">${esc(repo)} ↗</button>`).join("") :
         `<small>${t("No base declared. Check the model card and select a matching base manually.","Keine Basis angegeben. Prüfe die Modellkarte und wähle eine passende Basis manuell.")}</small>`)+
@@ -132,6 +180,12 @@ function mountStudio() {
       localFiles=models;
       const usable=models.filter(m=>m.kind!=="lora"&&!auxiliary.includes(m.kind));
       const adapters=models.filter(m=>m.kind==="lora");
+      q("adapter").hidden=!adapters.length;
+      q("source").hidden=!usable.length;
+      q("first").hidden=!!usable.length;
+      q("first").querySelector("strong").textContent=adapters.length?t("Your LoRA needs a base model","Deine LoRA braucht ein Basismodell"):t("Choose your first model","Wähle dein erstes Modell");
+      q("first").querySelector("small").hidden=!!adapters.length;
+      q("first").querySelector("[data-turbo]").hidden=!!adapters.length;
       for(const k of ["model","lora",...roles]){
         const el=q(k),prev=el.value;
         const items=k==="model"?usable:k==="lora"?adapters:k==="tokenizer"?models.filter(m=>m.kind==="tokenizer"):models.filter(m=>!["tokenizer","lora","other"].includes(m.kind));
@@ -149,8 +203,8 @@ function mountStudio() {
       if(selectedAdapter()&&!selectedAdapter().bases&&!jobActive)selectAdapter();
       if(autoBase&&models.some(m=>m.repo===autoBase&&m.kind==="diffusion"))dependencies(true);
       else dependencies(suggest||!!selectedAdapter()&&!q("model").value);
-      q("models").innerHTML=models.map(m=>`<div class="is-row"><span>${esc(m.repo+" / "+m.file)} · ${bytes(m.size)} · ${labelKind(m.kind)}</span>
-        ${m.kind==="lora"?`<button type="button" class="btn sm" data-use="${m.id}">${t("Use LoRA","LoRA verwenden")}</button>`:""}
+      q("models").innerHTML=!models.length?'<p class="muted">'+t("No models installed yet.","Noch keine Modelle installiert.")+'</p>':models.map(m=>`<div class="is-row"><span>${esc(m.repo+" / "+m.file)} · ${bytes(m.size)} · ${labelKind(m.kind)}</span>
+        ${m.kind==="lora"||usable.includes(m)?`<button type="button" class="btn sm" data-use="${m.id}">${t("Use","Verwenden")}</button>`:""}
         ${!m.bases?`<button type="button" class="btn sm" data-inspect="${m.id}">${t("Identify","Erkennen")}</button>`:""}
         <button class="btn sm ghost" data-remove="${m.id}">${t("Remove","Entfernen")}</button></div>`).join("");
     }
@@ -176,7 +230,19 @@ function mountStudio() {
     }
     const show = id => {
       selected=id;
-      setHTML(q("preview"),id ? `<img src="/api/studio/${id}" alt="PNG"><div class="is-row"><small>Seed ${id.split("-")[1].split(".")[0]}</small><a class="btn sm" href="/api/studio/${id}" download="${id}">PNG ↓</a><button type="button" class="btn sm ghost" data-erase="${id}">${t("Delete","Löschen")}</button></div>` : `<p class="muted">${t("Your image will appear here.","Hier erscheint dein Bild.")}</p>`);
+      setHTML(q("preview"),id ? `<img src="/api/studio/${id}" alt="PNG"><div class="is-row"><small>Seed ${id.split("-")[1].split(".")[0]}</small><a class="btn sm" href="/api/studio/${id}" download="${id}">${icon("download")} PNG</a><button type="button" class="btn sm ghost" data-erase="${id}" title="${t("Delete","Löschen")}">${icon("trash")}</button></div>` : `<div class="is-empty">
+  <svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><radialGradient id="is-sky"><stop stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="250" cy="170" r="220" fill="url(#is-sky)"/>
+    <circle cx="250" cy="160" r="48" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+    <g stroke="currentColor" stroke-width=".8" fill="none">
+      ${Array.from({length:25},(_,i)=>`<path opacity="${.7-i*.022}" d="M-20 ${185+i*6} Q80 ${115+i*7} 190 ${202+i*3} T370 ${172+i*5} T540 ${188+i*5}"/>`).join("")}
+      ${Array.from({length:18},(_,i)=>`<path opacity="${.42-i*.019}" d="M-20 ${225+i*4} Q70 ${275+i*5} 185 ${204+i*4} T390 ${215+i*4} T540 ${200+i*5}"/>`).join("")}
+      <path d="M131 95h12m-6-6v12m214 17h8m-4-4v8M303 61h6m-3-3v6"/>
+    </g>
+  </svg>
+  <span>${t("Your image will appear here","Hier erscheint dein Bild")}</span>
+</div>`);
     };
     view.refreshStudio = async () => {
       if(refreshing) return;
@@ -187,13 +253,16 @@ function mountStudio() {
         const sig=models.map(m=>m.id+m.kind+JSON.stringify(m.bases)).join();
         if(signature!==sig){
           signature=sig;
-          if(autoOpen && !models.length) q("library").open=true;
-          autoOpen=false;
+
           renderFiles(models);
         }
+        q("status").hidden=job.phase==="idle";
+        q("progress").hidden=!job.busy;
+        q("status").classList.toggle("is-failed",!job.busy&&!["idle","done","cancelled"].includes(job.phase));
         jobActive=job.busy;
         if(!job.busy&&autoBase){dependencies(true);autoBase="";}
         q("go").disabled=job.busy||!q("model").value;
+        q("go").hidden=!q("model").value;
         q("stop").hidden=!job.busy;
         q("stop").disabled=job.phase==="stopping";
         q("phase").textContent=(job.busy&&job.total?job.part+"/"+job.total+" · ":"")+(labels[job.phase]||job.phase)+(job.busy?" · "+Math.max(0,Math.floor(Date.now()/1000)-job.started)+" s":"")+(job.busy&&job.progress?" · "+job.progress+"%":"");
@@ -201,16 +270,17 @@ function mountStudio() {
         const log=q("log"),follow=log.scrollHeight-log.scrollTop-log.clientHeight<30;
         log.textContent=job.events.map(([at,key,pct])=>new Date(at*1000).toLocaleTimeString(UI_LOCALE)+"  "+(labels[key]||key)+(pct?" · "+pct+"%":"")).join("\n");
         if(follow)log.scrollTop=log.scrollHeight;
-        if(!images.includes(selected)||view.latest!==images[0]) show(images[0]);
+        if(view.latest!==images[0]||!q("preview").children.length||selected&&!images.includes(selected)) show(images[0]);
         view.latest=images[0];
         setHTML(q("gallery"),images.map(id=>`<button data-image="${id}" aria-label="Seed ${id.split("-")[1]}"><img loading="lazy" src="/api/studio/${id}" alt=""></button>`).join(""));
-      } catch(e){q("phase").textContent=labels[e.message]||e.message;q("go").disabled=true;}
+        highlight();
+      } catch(e){q("status").hidden=false;q("phase").textContent=labels[e.message]||e.message;q("go").disabled=true;}
       finally{refreshing=false;}
     };
     async function change(body){
       if(pending)return;
       pending=true;
-      try{await post(body);await view.refreshStudio();}catch(e){report(e);}finally{pending=false;}
+      try{await post(body);await view.refreshStudio();if(jobActive)q("status").scrollIntoView({block:"nearest"});}catch(e){report(e);}finally{pending=false;}
     }
     q("stop").onclick=()=>change({action:"cancel"});
     q("create").onsubmit=async e=>{
@@ -250,25 +320,47 @@ function mountStudio() {
       }catch(e){if(request===seq)el.textContent=labels[e.message]||e.message;}
     }
     q("find").onsubmit=e=>{e.preventDefault();search(q("query").value.trim());};
+    async function installFile({repo,revision},file){
+      if(jobActive||pending){toast(labels.busy,true);return;}
+      if(current(file.digest)){toast(labels.exists);return;}
+      if(await modal({title:t("Install model file?","Modelldatei installieren?"),text:repo+" / "+file.file+" · "+bytes(file.size),ok:t("Install","Installieren")})){
+        page(false);
+        wanted=file.digest;
+        await change({action:"install",repo,revision,file:file.file});
+      }
+    }
     q("example").onclick=()=>search(q("query").value="stabilityai/sd-turbo");
     view.addEventListener("click",async e=>{
       const btn=e.target.closest("button");if(!btn)return;
       const d=btn.dataset;
-      if(d.image){show(d.image);q("preview").scrollIntoView({block:"nearest"});}
+      if(d.image){show(d.image);highlight();q("preview").scrollIntoView({block:"nearest"});}
       if(d.repo)search(q("query").value=d.repo);
-      if(d.use){q("lora").value=d.use;q("library").open=false;await selectAdapter();}
+      if(d.use){
+        if(current(d.use)?.kind==="lora"){q("lora").value=d.use;await selectAdapter();}
+        else {q("model").value=d.use;configureParts();dependencies();}
+        page(false);
+      }
+      if(d.library!==undefined)page(true);
+      if(d.turbo!==undefined){
+        btn.disabled=true;
+        const old=btn.textContent;
+        btn.textContent=t("Checking…","Prüfe…");
+        try{
+          const info=await post({action:"files",repo:"stabilityai/sd-turbo"});
+          const item=info.files.find(x=>x.file==="sd_turbo.safetensors");
+          if(!item)throw Error("changed");
+          await installFile(info,item);
+        }catch(e){report(e);}finally{btn.textContent=old;btn.disabled=false;}
+      }
+      if(d.ratio){
+        [q("width").value,q("height").value]=d.ratio.split("x");
+        size();
+      }
       if(d.inspect){try{await post({action:"inspect",id:d.inspect});wanted=d.inspect;signature=null;await view.refreshStudio();}catch(e){report(e);}}
-      if(d.base){q("library").open=true;q("query").value=d.base;search(d.base);q("library").scrollIntoView({block:"start"});}
+      if(d.base){page(true);q("query").value=d.base;search(d.base);q("library").scrollIntoView({block:"start"});}
       if(d.bundle)await packageMoss();
       if(d.match)dependencies(true);
-      if(d.install!==undefined){
-        const {repo,revision,files}=list,f=files[+d.install];
-        if(await modal({title:t("Install model file?","Modelldatei installieren?"),text:repo+" / "+f.file+" · "+bytes(f.size),ok:t("Install","Installieren")})){
-          q("library").open=false;
-          wanted=f.digest;
-          change({action:"install",repo,revision,file:f.file});
-        }
-      }
+      if(d.install!==undefined)await installFile(list,list.files[+d.install]);
       if((d.erase||d.remove)&&await modal({title:t("Delete permanently?","Endgültig löschen?"),text:d.erase?"PNG":t("Local model file","Lokale Modelldatei"),ok:t("Delete","Löschen"),danger:true}))
         change({action:d.erase?"erase":"remove",id:d.erase||d.remove});
     });

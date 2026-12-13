@@ -126,23 +126,23 @@ At the end it shows the addresses of your website and admin panel. Restart once 
 
 ## Image Studio
 
-Open **Useful Tools → Image Studio → Hugging Face**. The first release targets Linux x86-64 CPUs. Leave room for the rest of the server. Generation uses up to two CPU cores and an 8 GiB container limit. A model can fit on disk and still run out of memory.
+Open **Useful Tools → Image Studio → Models**. The first release targets Linux x86-64 CPUs. Leave room for the rest of the server. Generation uses up to two CPU cores and an 8 GiB container limit. A model can fit on disk and still run out of memory.
 
 1. Click **SD Turbo** to open [stabilityai/sd-turbo](https://huggingface.co/stabilityai/sd-turbo). Read the model card and license, then install `sd_turbo.safetensors` (about 5.2 GB). Follow the progress in the status card. The server verifies the selected revision and SHA-256.
-2. Select the local file as **Full model**. Try 512 × 512, two steps, CFG 1, sampler `euler_a` and an empty negative prompt. Describe a scene, for example *A blue ceramic mug on a wooden table, soft morning light*. Click **Generate image**.
+2. Select the local file under **Create → Model**. Try 512 × 512, two steps, CFG 1, sampler `euler_a` and an empty negative prompt. Describe a scene, for example *A blue ceramic mug on a wooden table, soft morning light*. Click **Generate image**.
 3. The first generation fetches a pinned, checksum-verified [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) CPU package from GitHub. Once the files are cached, inference runs locally. Leave the page and return to check progress or cancel. Jobs run one at a time with a two-hour generation limit.
 4. Select a thumbnail and click **PNG** to save it. The gallery holds the latest 24 images in the Docker volume `studio-data`. PNG metadata can include your prompt. Check it before sharing. Delete images in the gallery and remove weights in the model manager.
 
 **Other models.** Search by keyword or paste a Hugging Face repository URL or `owner/model`. The catalog uses the default branch and lists up to 2,000 verifiable GGUF and Safetensors files, up to 8 GiB each for installation. Only public, ungated repositories work. Hugging Face receives searches and model requests. The worker does not send prompts to a hosted inference API.
 
-For separate components install each file, choose **Split** under **Components & settings**, then assign the exact VAE and text encoders required by that model (CLIP-L/G, T5XXL or LLM). Start with the settings on its model card. A file extension does not guarantee architecture support. Diffusers folders, individual shards and LoRA adapters alone are unsuitable. Use only trusted weights. Checksums verify integrity, not trustworthiness.
+For separate components install each file, choose **Split** under **Advanced → Model components**, then assign the exact VAE and text encoders required by that model (CLIP-L/G, T5XXL or LLM). Start with the settings on its model card. A file extension does not guarantee architecture support. Diffusers folders, individual shards and LoRA adapters alone are unsuitable. Use only trusted weights. Checksums verify integrity, not trustworthiness.
 
 If generation fails, check that you selected matching files, try a smaller model or lower the resolution. For an unavailable service run `cd ~/bio && docker compose ps studio`. Models are loaded on demand and released after each job.
 
 ### Using a LoRA
 
-1. Open a public Hugging Face repository under **Image Studio → Manage models**. Check the file type and the base reference next to each adapter. Install a GGUF or Safetensors LoRA. For a file from an earlier version, click **Identify**.
-2. Select the LoRA below **Base model**. Image Studio reads [Hugging Face model card metadata](https://huggingface.co/docs/hub/model-cards) and recognizes some common Safetensors hints. Choose a suggested repository to install a compatible checkpoint. When there are several variants, check the author's instructions. If no base is declared, check the model card and select a base manually.
+1. Open a public Hugging Face repository under **Image Studio → Models**. Check the file type and the base reference next to each adapter. Install a GGUF or Safetensors LoRA. For a file from an earlier version, click **Identify**.
+2. Select the adapter under **Create → Style · LoRA**. Image Studio reads [Hugging Face model card metadata](https://huggingface.co/docs/hub/model-cards) and recognizes some common Safetensors hints. Choose a suggested repository to install a compatible checkpoint. When there are several variants, check the author's instructions. If no base is declared, check the model card and select a base manually.
 3. For supported MOSS Image SFT GGUF adapters, **Check MOSS package** lists the missing Q4_K_S diffusion weights, Qwen3.5 9B Q3_K_S, Flux2 VAE and tokenizer. Check the publishers' licenses before confirming. The four files total about 7.6 GiB. Allow additional memory for the adapter and computation. Installation can succeed even if generation exceeds the 8 GiB worker limit. Completed files remain available after cancellation.
 4. Choose one adapter at a time, adjust strength (default 0.8), and use the trigger words recommended by the author. Leave the selector empty to disable it. Image Studio inserts the LoRA tag itself. Use a matching architecture. The file format and repository tags alone cannot guarantee compatibility.
 

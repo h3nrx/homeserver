@@ -126,25 +126,25 @@ Am Ende zeigt er die Adressen von Website und Admin-Panel. Einmal mit `sudo rebo
 
 ## Bildstudio
 
-Öffne **Nützliche Tools → Bildstudio → Hugging Face**. Die erste Version ist für Linux auf x86-64 ausgelegt. Der Dienst darf bis zu zwei CPU-Kerne und 8 GiB RAM nutzen. Plane zusätzlich Speicher für die anderen Dienste ein. Auch ein kleines Modell kann beim Rechnen das RAM-Limit überschreiten.
+Öffne **Nützliche Tools → Bildstudio → Modelle**. Die erste Version ist für Linux auf x86-64 ausgelegt. Der Dienst darf bis zu zwei CPU-Kerne und 8 GiB RAM nutzen. Plane zusätzlich Speicher für die anderen Dienste ein. Auch ein kleines Modell kann beim Rechnen das RAM-Limit überschreiten.
 
 1. Klicke auf **SD Turbo**, um [stabilityai/sd-turbo](https://huggingface.co/stabilityai/sd-turbo) zu öffnen. Lies die Modellkarte und Lizenz. Installiere dann `sd_turbo.safetensors` (ca. 5,2 GB). Den Fortschritt siehst du in der Statuskarte. Der Server prüft die gewählte Version und die SHA-256-Prüfsumme.
-2. Wähle die lokale Datei als **Komplettmodell**. Beginne mit 512 × 512, zwei Schritten, CFG 1, Sampler `euler_a` und leerem negativem Prompt. Beschreibe dein Motiv, etwa *A blue ceramic mug on a wooden table, soft morning light*. Klicke auf **Bild erzeugen**.
+2. Wähle die lokale Datei unter **Erstellen → Modell**. Beginne mit 512 × 512, zwei Schritten, CFG 1, Sampler `euler_a` und leerem negativem Prompt. Beschreibe dein Motiv, etwa *A blue ceramic mug on a wooden table, soft morning light*. Klicke auf **Bild erzeugen**.
 3. Beim ersten Bild lädt der Server ein festgelegtes CPU-Paket von [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) von GitHub und prüft die Prüfsumme. Danach läuft die Berechnung lokal. Du kannst die Seite verlassen und später den Fortschritt prüfen oder abbrechen. Es läuft jeweils ein Auftrag mit maximal zwei Stunden Rechenzeit.
 4. Wähle ein Vorschaubild aus und speichere es über **PNG**. Die Galerie behält die letzten 24 Bilder im Docker-Volume `studio-data`. Prüfe vor dem Teilen die PNG-Metadaten, sie können deinen Prompt enthalten. Lösche Bilder in der Galerie und entferne Gewichte in der Modellverwaltung.
 
 **Weitere Modelle.** Suche nach Stichwort oder füge eine Hugging-Face-Repository-URL bzw. `Anbieter/Modell` ein. Die Liste zeigt bis zu 2.000 verifizierbare GGUF- und Safetensors-Dateien aus dem Standardbranch. Das Installationslimit liegt bei 8 GiB pro Datei. Es funktionieren nur öffentliche Repositories ohne Zugangsbeschränkung. Hugging Face erhält Suchbegriffe und Modellanfragen. Deine Prompts bleiben auf dem Server.
 
-Installiere bei geteilten Modellen jede benötigte Datei einzeln. Wähle unter **Komponenten & Einstellungen** den Typ **Geteilt** und ordne die passende VAE und Text-Encoder zu (CLIP-L/G, T5XXL oder LLM). Verwende die Einstellungen der Modellkarte. Die Dateiendung allein garantiert keine kompatible Architektur. Diffusers-Ordner, einzelne Teile eines mehrteiligen Modells oder LoRA-Adapter allein reichen nicht aus. Nutze nur vertrauenswürdige Quellen. Die Prüfsumme bestätigt die Dateiübertragung, sagt aber nichts über die Vertrauenswürdigkeit aus.
+Installiere bei geteilten Modellen jede benötigte Datei einzeln. Wähle unter **Erweitert → Modellkomponenten** den Typ **Geteilt** und ordne die passende VAE und Text-Encoder zu (CLIP-L/G, T5XXL oder LLM). Verwende die Einstellungen der Modellkarte. Die Dateiendung allein garantiert keine kompatible Architektur. Diffusers-Ordner, einzelne Teile eines mehrteiligen Modells oder LoRA-Adapter allein reichen nicht aus. Nutze nur vertrauenswürdige Quellen. Die Prüfsumme bestätigt die Dateiübertragung, sagt aber nichts über die Vertrauenswürdigkeit aus.
 
 Prüfe bei Fehlern die Kombination der Dateien und versuche ein kleineres Modell oder eine niedrigere Auflösung. Falls der Dienst nicht erreichbar ist, prüfe ihn mit `cd ~/bio && docker compose ps studio`. Die Software lädt Modelle bei Bedarf und gibt sie nach jeder Berechnung wieder frei.
 
 ### LoRA verwenden
 
-1. Öffne unter **Bildstudio → Modelle verwalten** ein öffentliches Hugging-Face-Repository. Prüfe Dateityp und Basisangabe. Installiere eine GGUF- oder Safetensors-LoRA. Bei älteren Dateien klicke auf **Erkennen**.
-2. Wähle unter **Basismodell** die LoRA aus. Das Bildstudio liest [Hugging-Face-Modellkarten](https://huggingface.co/docs/hub/model-cards) und erkennt einige gängige Hinweise aus Safetensors-Dateien. Öffne die vorgeschlagene Basis und installiere eine passende Variante. Bei mehreren Varianten oder fehlender Angabe prüfe die Anleitung des Autors und wähle die Basis manuell.
+1. Öffne unter **Bildstudio → Modelle** ein öffentliches Hugging-Face-Repository. Prüfe Dateityp und Basisangabe. Installiere eine GGUF- oder Safetensors-LoRA. Bei älteren Dateien klicke auf **Erkennen**.
+2. Wähle unter **Erstellen → Stil · LoRA** den Adapter aus. Das Bildstudio liest [Hugging-Face-Modellkarten](https://huggingface.co/docs/hub/model-cards) und erkennt einige gängige Hinweise aus Safetensors-Dateien. Öffne die vorgeschlagene Basis und installiere eine passende Variante. Bei mehreren Varianten oder fehlender Angabe prüfe die Anleitung des Autors und wähle die Basis manuell.
 3. Für unterstützte MOSS-Image-SFT-GGUF-Adapter zeigt **MOSS-Paket prüfen** die fehlenden Bausteine an. Dazu gehören die Diffusionsgewichte Q4_K_S, Qwen3.5 9B Q3_K_S, Flux2-VAE und Tokenizer. Prüfe die Lizenzen vor der Bestätigung. Die vier Dateien sind zusammen ca. 7,6 GiB groß. Für die LoRA und Berechnung kommt weiterer Speicher dazu. Die Installation kann funktionieren, auch wenn die Bilderzeugung das 8-GiB-Limit überschreitet. Bei Abbruch bleiben bereits fertige Dateien erhalten.
-4. Wähle eine LoRA zur Zeit und ihre Stärke (Standard 0,8). Verwende die empfohlenen Schlüsselwörter im Prompt. Die leere Auswahl schaltet die LoRA ab. Das Bildstudio fügt den LoRA-Tag selbst ein. Achte auf die passende Architektur. Dateiformat und Metadaten garantieren keine Kompatibilität.
+4. Wähle jeweils eine LoRA und ihre Stärke (Standard 0,8). Verwende die empfohlenen Schlüsselwörter im Prompt. Die leere Auswahl schaltet die LoRA ab. Das Bildstudio fügt den LoRA-Tag selbst ein. Achte auf die passende Architektur. Dateiformat und Metadaten garantieren keine Kompatibilität.
 
 ## Optionaler Roblox-Client
 

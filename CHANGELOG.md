@@ -2,6 +2,20 @@
 
 Every version of Homeserver, newest first.
 
+## 1.4.0 - Simpler Image Studio · 13 Dec 2026
+
+- **Create** keeps the prompt, model, format and preview together. Switch to **Models** to search Hugging Face or manage local files without losing your prompt.
+- Choose square, portrait or landscape in one click. Exact dimensions, sampling and model components live under **Advanced**. LoRA controls appear when an adapter is installed.
+- Start with SD Turbo directly from the empty studio. Confirm the file and size before installation. Recent images sit under the preview and live logs open on demand.
+
+<details><summary>Deutsch</summary>
+
+- Unter **Erstellen** findest du Bildbeschreibung, Modell, Format und Vorschau. Unter **Modelle** kannst du Hugging Face durchsuchen und Dateien verwalten. Deine Bildbeschreibung bleibt beim Wechsel erhalten.
+- Quadrat, Hochformat und Querformat wählst du mit einem Klick. Genaue Maße, Sampler und Modellkomponenten findest du unter **Erweitert**. Die LoRA-Auswahl erscheint, sobald ein Adapter installiert ist.
+- Im leeren Studio kannst du direkt mit SD Turbo starten. Vor der Installation bestätigst du Datei und Größe. Die letzten Bilder findest du unter der Vorschau. Das Live-Log kannst du bei Bedarf aufklappen.
+
+</details>
+
 ## 1.3.0 - LoRA support in Image Studio · 12 Dec 2026
 
 - Install GGUF or Safetensors LoRAs separately from your base model. Select one adapter and adjust its strength before generating.
