@@ -72,9 +72,9 @@ function mountStudio() {
           <div><div class="is-row"><span>Format</span><small id="is-dim"></small></div>
           <div id="is-ratios">${[[512,512,t("Square","Quadrat")],[384,512,t("Portrait","Hochformat")],[512,384,t("Landscape","Querformat")]].map(([w,h,name])=>
             `<button type="button" data-ratio="${w}x${h}"><i style="width:${w/32}px;height:${h/32}px"></i>${name}</button>`).join("")}</div></div>
-          <details id="is-more"><summary>${t("Advanced","Erweitert")}</summary>
+          <details id="is-more"><summary>${t("Advanced","Erweitert")} <small id="is-summary"></small></summary>
             <div class="is-pair">${field("width",t("Width","Breite"),dims)}${field("height",t("Height","Höhe"),dims)}
-            ${num("steps",t("Steps","Schritte"),1,60,2)}${num("cfg","CFG",0,25,1,.1)}
+            ${num("steps",t("Steps","Schritte"),1,60,20)}${num("cfg","CFG",0,25,7,.1)}
             ${field("sampler","Sampler","<option>euler_a</option><option>euler</option><option>dpm++2m</option>")}
             ${num("seed",t("Seed (−1 random)","Seed (−1 zufällig)"),-1,2147483647,-1)}</div>
             <label>${t("Negative prompt","Negativer Prompt")}<textarea id="is-negative" maxlength="1500" rows="2"></textarea></label>
@@ -82,6 +82,8 @@ function mountStudio() {
             ${field("type",t("Model type","Modelltyp"),`<option value="model">${t("Full model","Komplettmodell")}</option><option value="diffusion-model">${t("Split","Geteilt")}</option>`)}
             <div class="is-pair">${roles.map(k=>field(k,k.toUpperCase(),"")).join("")}</div></details>
           </details>
+          <div id="is-low" hidden><small>${t("These settings can make LazyMix images blurry.","Mit diesen Werten können LazyMix-Bilder unscharf werden.")}</small>
+            <button type="button" class="btn sm" id="is-reset-sampling">${t("Use 20 steps and CFG 7","20 Schritte und CFG 7 verwenden")}</button></div>
           <button class="btn primary" id="is-go" disabled><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 1 13Q9 12 10 3ZM19 1v7m-3.5-3.5h7"/></svg>${t("Generate image","Bild erzeugen")}</button>
         </form>
         <div id="is-output">
@@ -127,16 +129,36 @@ function mountStudio() {
     const moss=m=>bases(m).find(x=>/\/moss-image-sft-gguf$/i.test(x));
     const selectedAdapter=()=>current(q("lora").value);
     const auxiliary=["vae","encoder","tokenizer","other"];
+    function samplingDefaults(main){
+      if(/^stabilityai\/sd-turbo$/i.test(main.repo))return [2,1,"euler_a"];
+      if(/\/moss-image-sft-gguf$/i.test(main.repo))return [30,3,"euler"];
+      return [20,7,"euler_a"];
+    }
+    function samplingSummary(){
+      const steps=q("steps").value,cfg=q("cfg").value;
+      q("summary").textContent=steps+" "+t("steps","Schritte")+" · CFG "+cfg;
+      const main=current(q("model").value);
+      q("low").hidden=!main||!(/lazymix/i.test(main.repo+" "+main.file)&&(+steps<10||+cfg<=1));
+    }
+    function applyDefaults(main){
+      if(!main)return;
+      const [steps,cfg,sampler]=samplingDefaults(main);
+      q("steps").value=steps;
+      q("cfg").value=cfg;
+      q("sampler").value=sampler;
+      samplingSummary();
+    }
+    for(const key of ["steps","cfg"])q(key).oninput=samplingSummary;
+    q("reset-sampling").onclick=()=>applyDefaults(current(q("model").value));
+    let configuredId="";
     function configureParts(){
       const main=current(q("model").value);
       if(!main)return;
-      if(main.repo==="stabilityai/sd-turbo"){q("steps").value=2;q("cfg").value=1;q("sampler").value="euler_a";}
+      if(configuredId!==main.id)applyDefaults(main);
+      configuredId=main.id;
       q("type").value=main.kind==="diffusion"?"diffusion-model":"model";
       for(const role of roles) q(role).value="";
       if(/\/moss-image-sft-gguf$/i.test(main.repo)){
-        q("sampler").value="euler";
-        q("steps").value=30;
-        q("cfg").value=3;
         for(const [role,repo,file] of requirements(main.repo).slice(1)){
           const part=localFiles.find(m=>m.repo.toLowerCase()===repo.toLowerCase()&&m.file===file);
           if(part) q(role).value=part.id;
@@ -192,7 +214,9 @@ function mountStudio() {
         el.innerHTML=(k==="model"&&items.length?"":`<option value="">${k==="model"?t("Install a base model","Basismodell installieren"):"—"}</option>`)+options(items);
         if(items.some(m=>m.id===prev))el.value=prev;
       }
+      if(!q("model").value)configuredId="";
       if(oldBase!==q("model").value)configureParts();
+      samplingSummary();
       let suggest=false;
       if(current(wanted)){
         const item=current(wanted);

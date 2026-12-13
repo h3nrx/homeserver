@@ -2,6 +2,20 @@
 
 Every version of Homeserver, newest first.
 
+## 1.4.1 - Image Studio sampling defaults · 13 Dec 2026
+
+Image Studio now starts standard checkpoints such as LazyMix at 20 steps and CFG 7. Switching models resets the sampler and settings. SD Turbo and MOSS keep their own presets. The active values appear next to Advanced. A warning offers to restore the LazyMix defaults if steps or guidance are very low.
+
+Reload the panel after updating. Existing images are unchanged.
+
+<details><summary>Deutsch</summary>
+
+Das Bildstudio startet Standardmodelle wie LazyMix mit 20 Schritten und CFG 7. Beim Modellwechsel werden Sampler und Werte neu gesetzt. SD Turbo und MOSS behalten ihre eigenen Vorgaben. Die aktiven Werte stehen neben Erweitert. Bei sehr wenigen Schritten oder sehr niedrigem CFG kannst du die LazyMix-Vorgaben direkt wiederherstellen.
+
+Lade das Panel nach dem Update neu. Vorhandene Bilder bleiben unverändert.
+
+</details>
+
 ## 1.4.0 - Simpler Image Studio · 13 Dec 2026
 
 - **Create** keeps the prompt, model, format and preview together. Switch to **Models** to search Hugging Face or manage local files without losing your prompt.

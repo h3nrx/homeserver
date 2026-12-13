@@ -1790,6 +1790,8 @@ main { padding-bottom: 128px; }
 #v-studio option { background:var(--panel); color:var(--text); }
 #is-create textarea { resize:vertical; line-height:1.6; }
 #v-studio :is(input,textarea,select):focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+#is-summary { float:right; }
+#is-low { display:grid; gap:8px; padding:12px; border:1px solid var(--line); border-radius:var(--r-md); }
 #is-source { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; }
 #is-source button { padding:0;width:44px;height:44px;border-radius:var(--r-md); }
 #is-first { display:grid; gap:8px; padding:16px; border:1px dashed var(--line); border-radius:var(--r-md); }
@@ -2966,7 +2968,7 @@ main { padding-bottom: 128px; }
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/admin/studio.js?v=140"></script>
+<script src="/admin/studio.js?v=141"></script>
 <script>
 "use strict";
 /* ============================== basics ============================== */
