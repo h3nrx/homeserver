@@ -214,7 +214,8 @@ Alles, was nur zu deinem Server gehört, steht in `/etc/homeserver/config.env`:
 
 ## Screenshots
 
-- [Das Admin-Panel](../.github/assets/admin.jpg)
+- [Twilight-Dashboard](../.github/assets/twilight-dashboard.jpg)
+- [Admin-Panel in der Kachelansicht](../.github/assets/admin.jpg)
 - [Die öffentliche Startseite](../.github/assets/start.jpg)
 - [Systemübersicht](../.github/assets/system.jpg)
 - [PDF-Vorschau, Seite für Seite](../.github/assets/pdf.jpg)

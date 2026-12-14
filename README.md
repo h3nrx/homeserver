@@ -1,14 +1,14 @@
 # Homeserver
 
-Put an old laptop back to work. Host a website, share files, and manage Minecraft servers and Discord bots from one admin panel.
+Host your site, files, a Minecraft server and Discord bots on an old laptop.
 
 [![Latest release](https://img.shields.io/github/v/release/h3nrx/homeserver?style=flat-square&labelColor=42464d&color=161b22&label=release)](https://github.com/h3nrx/homeserver/releases/latest) [![License MIT](https://img.shields.io/badge/license-MIT-161b22?style=flat-square&labelColor=42464d)](LICENSE) [![Ubuntu Server 26.04 LTS](https://img.shields.io/badge/Ubuntu_Server-26.04_LTS-161b22?style=flat-square&labelColor=42464d&logo=ubuntu&logoColor=white)](https://ubuntu.com/download/server) [![Docker](https://img.shields.io/badge/Docker-161b22?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/) [![Tailscale Funnel](https://img.shields.io/badge/Tailscale_Funnel-161b22?style=flat-square&logo=tailscale&logoColor=white)](https://tailscale.com/kb/1223/funnel) &nbsp; **English** · [Deutsch](README.de.md)
 
-**[Set up Homeserver](#install)**
+**[Set up Homeserver](#install)** · [Configuration](docs/guide.md#your-own-settings)
 
-![Homeserver admin panel in tile view with system stats, Minecraft and file tools](.github/assets/admin.jpg)
+![Twilight home screen with the horizontal service launcher and Minecraft selected](.github/assets/twilight-dashboard.jpg)
 
-*The admin panel in tile view. The Twilight layout is available under Design.*
+*Twilight with demo data.*
 
 ## Install
 
@@ -22,4 +22,4 @@ bash install.sh
 
 The installer asks you to sign in to Tailscale and prints the addresses for your site and admin panel.
 
-[Guide](docs/guide.md) · [Full setup](docs/guide.md#install) · [Configuration](docs/guide.md#your-own-settings) · [Changelog](CHANGELOG.md)
+[Full setup](docs/guide.md#install) · [Changelog](CHANGELOG.md)
