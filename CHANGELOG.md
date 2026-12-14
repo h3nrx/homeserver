@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.5.0 - Twilight · 14 Dec 2026
+
+Twilight adds a horizontal launcher to the admin home screen. Choose a service with the arrow keys, mouse or touch. Under Design, switch between automatic backgrounds, a fixed image and the original tile layout.
+
+<details><summary>Deutsch</summary>
+
+Mit Twilight wählst du auf der Admin-Startseite deine Dienste per Pfeiltasten, Maus oder Touch aus. Unter Design kannst du zwischen wechselnden Hintergründen, einem festen Bild und der bisherigen Kachelansicht wählen.
+
+</details>
+
 ## 1.4.1 - Image Studio sampling defaults · 13 Dec 2026
 
 Image Studio now starts standard checkpoints such as LazyMix at 20 steps and CFG 7. Switching models resets the sampler and settings. SD Turbo and MOSS keep their own presets. The active values appear next to Advanced. A warning offers to restore the LazyMix defaults if steps or guidance are very low.

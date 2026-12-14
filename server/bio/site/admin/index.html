@@ -1838,6 +1838,113 @@ main { padding-bottom: 128px; }
   #is-status .is-row { flex-basis:100%; }
   #is-status progress { flex:auto; }
 }
+/* Twilight home. The original grid remains the layout editor. */
+#scene, #launcher, .launch-links, .launch-logo, #launch-menu { display: none; }
+#app.launching {
+  --edge: max(3.2vw, 22px, env(safe-area-inset-left));
+  --cover: clamp(66px, min(6.4vw, 11vh), 118px);
+  color: white;
+}
+.launching #scene {
+  display: block; position: fixed; inset: 0; z-index: -1;
+  background: #100e20;
+}
+#scene img, #scene::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#scene img { opacity: 0; transition: opacity .55s ease; }
+#scene img.visible { opacity: 1; }
+#scene::after {
+  content: "";
+  background: linear-gradient(90deg, #060817b8, #090a1938 48%, transparent 76%),
+    linear-gradient(#06081955, transparent 26%, transparent 68%, #030617b8);
+}
+.launching .top-in { max-width: none; height: clamp(68px, 10svh, 110px); padding: 0 var(--edge); }
+.launching .wordmark { font-size: clamp(18px, 1.7vw, 30px); min-width: 0; }
+.launching .wordmark b { font-weight: 580; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.launching .launch-logo { display: flex; }
+.launch-logo svg.i { width: 1.2em; height: 1.2em; }
+.launching .launch-links { display: flex; gap: 3vw; margin-left: 3vw; font-size: clamp(15px, 1.35vw, 23px); }
+.launch-links a { text-decoration: none; opacity: .8; }
+.launch-links a:hover, .launch-links a:first-child { opacity: 1; }
+.launching .top-r { flex: none; gap: 1vw; }
+.launching .top-r :is(.icon-btn,.clock) { color: white; font-size: clamp(16px,1.4vw,24px); }
+.launching .top-r svg.i { width: 1.15em; height: 1.15em; }
+.launching #launch-menu { display: grid; position: relative; }
+.launching:has(#dock .dot) #launch-menu::after {
+  content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand);
+}
+.launching #dock, .launching #v-home > :is(.deck-head,.bento) { display: none; }
+.launching #dock.expanded {
+  display: grid; position: fixed; inset: calc(clamp(68px,10svh,110px) + env(safe-area-inset-top)) var(--edge) auto auto;
+  transform: none; background: rgb(var(--tint-rgb) / .98); width: 220px;
+  max-height: calc(100dvh - 130px); overflow: auto; gap: 1px; border-radius: var(--r-lg);
+}
+.launching #dock a { display: flex; gap: 14px; padding: 0 14px; width: 100%; max-width: none; height: 42px; transform: none; }
+.launching #dock a span { all: unset; }
+.launching #dock a::after, .launching #dock hr { display: none; }
+.launching main { padding: 0; max-width: none; }
+.launching #launcher {
+  display: flex; flex-direction: column; min-height: calc(100svh - clamp(68px,10svh,110px) - env(safe-area-inset-top));
+  padding: clamp(16px,6svh,86px) 0 max(22px,4svh,env(safe-area-inset-bottom));
+  text-shadow: 0 2px 12px #08071866;
+}
+#covers { display: flex; gap: calc(var(--cover) * .19); align-items: center; padding: 12px var(--edge); overflow-x: auto; scrollbar-width: none; scroll-padding: var(--edge); }
+#covers button {
+  flex: none; width: var(--cover); aspect-ratio: 1; padding: 0; border: 0;
+  background: #362741 url("../img/twilight-icons.webp") var(--pos) / 400% 300%;
+  border-radius: min(var(--r-lg), 16%); transition: transform .24s var(--ease), opacity .24s;
+  box-shadow: 0 6px 20px #0003; opacity: .87;
+}
+#covers button:hover { opacity: 1; transform: translateY(-3px); }
+#covers button[aria-pressed=true] { outline: 2px solid white; outline-offset: 3px; transform: scale(1.05); opacity: 1; }
+#covers button:focus-visible { box-shadow: 0 0 0 8px #ffffff50; }
+#feature { margin: clamp(26px,7svh,110px) var(--edge) 44px; overflow-wrap: anywhere; }
+#feature h1 { margin: .1em 0; font-size: clamp(46px,5.6vw,108px); font-weight: 590; line-height: 1.12; letter-spacing: -.05em; }
+#feature p { margin: 0; font-size: clamp(16px,1.5vw,26px); max-width: 45ch; }
+#feature .pill { font-size: clamp(14px,1.2vw,20px); color: white; background: none; border: none; padding: 0; gap: 10px; }
+#feature .pill i { width: 10px; height: 10px; background: #aaa; }
+#feature .pill.ok i { background: #78ebaf; }
+#feature .pill.bad i { background: var(--bad); }
+#feature .pill.warn i { background: #ffcd87; }
+.launch-actions { display: flex; gap: 16px; margin-top: 3.5svh; }
+.launch-actions .btn { height: clamp(48px,4vw,66px); font-size: clamp(16px,1.4vw,24px); padding: 0 2em; text-decoration: none; text-shadow: none; }
+.launch-actions #launch-options { padding: 0; aspect-ratio: 1; border-color: #fffc; background: #080a1744; }
+.launch-actions .btn:hover { transform: scale(1.04); box-shadow: 0 0 0 2px #fff8; }
+.launch-bottom, #readings, #readings span { display: flex; align-items: center; gap: 10px; }
+.launch-bottom { margin: auto var(--edge) 0; justify-content: space-between; flex-wrap: wrap; }
+#readings { gap: 2vw; text-decoration: none; font-size: clamp(13px,1vw,18px); }
+.launch-bottom .btn { color: white; }
+#wallpapers { display: flex; flex-wrap: wrap; gap: 10px; }
+#wallpapers button { border: 1px solid var(--line-2); padding: 0; width: 96px; height: 58px; border-radius: var(--r-md); background: var(--panel) center / cover; font-size: 13px; }
+#wallpapers button[aria-pressed=true] { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 800px) {
+  .launching .launch-links { display: none; }
+  .launching .top-r { gap: 0; }
+  .launching .top-l { gap: 0; }
+  .launching .wordmark { gap: 6px; font-size: 16px; }
+  .launching .top-in { gap: 4px; }
+  .launching #scene img { object-position: 64% center; }
+  #feature h1 { font-size: clamp(32px, 9vw, 56px); }
+  #scene::after { background: linear-gradient(#03061780, #03061712 24%, #04051a80 48%, #04051a44 75%, #030617cc); }
+  #readings span { gap: 5px; }
+  .launch-bottom { row-gap: 18px; }
+  .launch-bottom .btn { margin-left: auto; }
+}
+.pv-launch, .preview-launch :is(.pv-grid,.pv-dock) { display: none; }
+.preview-launch .pv-bg { background: linear-gradient(90deg, #080920aa, transparent), var(--scene-image) center / cover; }
+.preview-launch .pv-launch { display: grid; margin: 4% 0 12%; color: white; }
+.pv-launch div { display: flex; gap: 1.5%; margin-bottom: 5%; }
+.pv-launch i { width: 7%; aspect-ratio: 1; background: url("../img/twilight-icons.webp") 0 0 / 400% 300%; border-radius: 16%; }
+.pv-launch i:first-child { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pv-launch i:nth-child(2) { background-position: 33.333% 0; }
+.pv-launch i:nth-child(3) { background-position: 66.667% 0; }
+.pv-launch i:nth-child(4) { background-position: 100% 0; }
+.pv-launch i:nth-child(5) { background-position: 0 50%; }
+.pv-launch strong { font-size: clamp(24px, 3vw, 46px); letter-spacing: -.04em; }
+#launch-options svg { transform: rotate(90deg); }
+#launch-start svg { display: block; fill: currentColor; }
+@media (prefers-reduced-motion: reduce) {
+  #scene img, #covers button { transition: none; }
+}
 </style>
 </head>
 <body>
@@ -1862,17 +1969,20 @@ main { padding-bottom: 128px; }
 
 <!-- ======================= APP ======================= -->
 <div id="app" hidden>
+  <div id="scene" aria-hidden="true"></div>
   <div class="backdrop" id="app-bg" aria-hidden="true"></div>
   <header class="top" id="top">
     <div class="top-in">
       <div class="top-l">
         <button class="icon-btn" id="back" aria-label="Back" hidden></button>
-        <a class="wordmark" href="#">__BRAND__</a>
+        <a class="wordmark" href="#"><span class="launch-logo" data-icon="box"></span><b>__BRAND__</b></a>
+        <nav class="launch-links"><a href="#" id="service-link" data-noi18n>Services</a><a href="#system">System</a><a href="#tools">Tools</a><a href="#design">Design</a></nav>
         <span class="crumb" id="crumb" hidden></span>
       </div>
       <div class="top-r">
         <button class="icon-btn" id="install" aria-label="Install as app" title="Install as app" data-icon="download" hidden></button>
         <button class="icon-btn" id="gs-open" aria-label="Search everything" title="Search everything (Ctrl K)" data-icon="search"></button>
+        <button id="launch-menu" class="icon-btn" data-icon="gear" aria-controls="dock" aria-expanded="false" aria-label="Menu" title="Menu"></button>
         <span class="clock" id="clock"></span>
         <button class="icon-btn" id="logout" aria-label="Sign out" title="Sign out"></button>
       </div>
@@ -1882,6 +1992,23 @@ main { padding-bottom: 128px; }
   <main>
     <!-- ---------- HOME ---------- -->
     <section class="view" id="v-home">
+      <div id="launcher">
+        <nav id="covers" aria-label="Panels"></nav>
+        <section id="feature">
+          <span id="service-state" class="pill"></span>
+          <h1 id="service-name"></h1>
+          <p id="service-detail"></p>
+          <div class="launch-actions">
+            <button class="btn primary" id="launch-start" hidden><span data-icon="play"></span>Start server</button>
+            <a class="btn primary" id="launch-open" href="#">Open</a>
+            <a class="btn" id="launch-options" data-icon="dots" href="#" aria-label="Details" title="Details"></a>
+          </div>
+        </section>
+        <div class="launch-bottom">
+          <a id="readings" href="#system" data-noi18n></a>
+          <button class="btn ghost" data-edit-hub="home">Customize</button>
+        </div>
+      </div>
       <div class="deck-head">
         <div class="edit-bar" data-edit-bar="home"><button class="btn sm ghost" data-edit-hub="home" data-icon-label="layout">Customize</button></div>
       </div>
@@ -2800,6 +2927,10 @@ main { padding-bottom: 128px; }
         </div>
         <div class="actions"><button class="btn" id="ds-reset">Reset</button></div>
       </div>
+      <div class="card" style="margin-bottom: 18px">
+        <div class="card-head"><h3 id="wall-title"></h3></div>
+        <div id="wallpapers"></div>
+      </div>
       <div class="ds-wrap">
         <div class="ds-list" id="ds-looks"></div>
         <div>
@@ -2807,6 +2938,11 @@ main { padding-bottom: 128px; }
             <div class="pv-bg"></div>
             <div class="pv-in">
               <div class="pv-top"><span class="pv-logo"></span><b data-noi18n>__BRAND__</b><span id="pv-clock"></span></div>
+              <div class="pv-launch">
+                <div><i></i><i></i><i></i><i></i><i></i></div>
+                <strong>Minecraft</strong>
+                <span>Java Edition</span>
+              </div>
               <div class="pv-grid">
                 <div class="pv-card pv-hero"><small id="pv-day"></small><div class="pv-time" id="pv-time"></div><span>Good evening</span>
                   <div class="pv-bars"><div>CPU<i style="--w: 34%"></i></div><div>RAM<i style="--w: 58%"></i></div><div>Disk<i style="--w: 21%"></i></div></div></div>
@@ -3351,6 +3487,9 @@ function signedOut() {
   authed = false;
   stopTimers();
   $("#app").hidden = true;
+  $("#app").classList.remove("launching");
+  contourBg();
+  launcherData = null;
   $("#login").hidden = false;
   loginVideo(true);
   closeModal(null);
@@ -3440,6 +3579,8 @@ function show(id, crumb, parent) {
   }
   currentView = id;
   syncDock(id);
+  launchMenu(false);
+  syncLauncher();
   voPill();
   $("#back").hidden = !parent;
   $("#back").dataset.to = parent || "";
@@ -3951,7 +4092,13 @@ function mountHome() {
 }
 async function loadOverview() {
   let o;
-  try { o = await api("/api/overview"); } catch (e) { return; }
+  try { o = await api("/api/overview"); } catch (e) {
+    launcherData = null;
+    updateFeature();
+    return;
+  }
+  if (!authed) return;
+  launcherData = o;
   renderHero(o);
 
   const s = o.system;
@@ -4075,6 +4222,7 @@ async function loadOverview() {
     $("#t-dl").textContent = "The media service isn't running.";
     setHTML($("#t-dl-foot"), "");
   }
+  updateFeature();
 }
 
 /* ============================== system ============================== */
@@ -4365,11 +4513,14 @@ async function loadMc() {
 }
 $("#mc-addr").addEventListener("click", () => mc.data?.address && copy(mc.data.address, "Address copied"));
 $("#mc-local").addEventListener("click", () => mc.data?.localAddress && copy(mc.data.localAddress, "Home address copied"));
-$("#mc-start").addEventListener("click", (e) => busy(e.currentTarget, async () => {
-  await api("/api/mc/start", { method: "POST" });
-  toast("Starting the server…");
-  setTimeout(loadMc, 800);
-}, "Starting"));
+function startMinecraft(button, refresh) {
+  return busy(button, async () => {
+    await api("/api/mc/start", { method: "POST" });
+    toast("Starting the server…");
+    setTimeout(refresh, 800);
+  }, "Starting");
+}
+$("#mc-start").addEventListener("click", e => startMinecraft(e.currentTarget, loadMc));
 $("#mc-stop").addEventListener("click", async (e) => {
   const btn = e.currentTarget, n = mc.data?.online.length || 0;
   const ok = await modal({ title: "Stop the server?", text: n ? `${n} player${n === 1 ? " is" : "s are"} online and will be disconnected. The world is saved first.` : "The world is saved before the server shuts down.", ok: "Stop server", danger: true });
@@ -7983,6 +8134,12 @@ function applyTiles(hub) {
     if (hub === "home") t.dataset.size = (p.sizes || {})[id] || defSize(id);
     $("[data-tile-eye]", t).innerHTML = icon(hidden.has(id) ? "eyeOff" : "eye");
   }
+  if (hub === "home") {
+    if (tilePrefs.editing === "home" && design.bg !== "classic" && !p.order?.length) {
+      nav.append(...hubTiles(nav).sort(sceneOrder));
+    }
+    syncLauncher();
+  }
 }
 async function loadPrefs() {
   let prefs;
@@ -8000,6 +8157,7 @@ function readTiles(hub) {
 function setEditing(hub) {
   const prev = tilePrefs.editing;
   tilePrefs.editing = hub;
+  syncLauncher();
   if (prev && hub && prev !== hub) saveTiles(prev);
   $$(".tiles[data-hub]").forEach((n) => n.classList.toggle("editing", n.dataset.hub === hub));
   $$("[data-edit-bar]").forEach((bar) => {
@@ -8011,7 +8169,7 @@ function setEditing(hub) {
 }
 async function saveTiles(hub, quiet = false) {
   const t = readTiles(hub);
-  const def = tilePrefs.defaults[hub];
+  const def = hub === "home" && design.bg !== "classic" ? Object.keys(scenes) : tilePrefs.defaults[hub];
   const isDefault = !t.hidden.length && !Object.keys(t.sizes).length && t.order.join() === def.join();
   tilePrefs.tiles[hub] = isDefault ? undefined : t;
   try { await api("/api/prefs", { method: "PUT", body: { tiles: { [hub]: isDefault ? null : t } } }); if (!quiet) toast("Layout saved"); }
@@ -8019,8 +8177,12 @@ async function saveTiles(hub, quiet = false) {
 }
 document.addEventListener("click", (e) => {
   const ed = e.target.closest("[data-edit-hub]"), done = e.target.closest("[data-tiles-done]"), rs = e.target.closest("[data-tiles-reset]");
-  if (ed) return setEditing(ed.dataset.editHub);
-  if (done) { const h = done.dataset.tilesDone; setEditing(null); saveTiles(h); return; }
+  if (ed) {
+    setEditing(ed.dataset.editHub);
+    if (ed.dataset.editHub === "home") applyTiles("home");
+    return;
+  }
+  if (done) { const h = done.dataset.tilesDone; saveTiles(h); setEditing(null); return; }
   if (rs) { const h = rs.dataset.tilesReset; tilePrefs.tiles[h] = undefined; tileFlip($(`.tiles[data-hub="${h}"]`), () => applyTiles(h)); saveTiles(h, true); return; }
   const nav = e.target.closest(".tiles.editing");
   if (!nav) return;
@@ -8181,7 +8343,12 @@ function paintPreview(id) {
   const t = THEMES[id], mine = id === curTheme();
   const acc = (mine && design.accent) || t.accent, font = (mine && design.font) || t.font;
   const pv = $("#ds-pv");
-  pv.dataset.bg = t.backdrop;
+  const classic = design.bg === "classic" || !mine;
+  pv.classList.toggle("preview-launch", !classic);
+  const fixed = design.bg?.slice(2);
+  const photo = Object.values(scenes).includes(fixed) ? fixed : "twilight";
+  pv.style.setProperty("--scene-image", 'url("' + wallpaper(photo) + '")');
+  pv.dataset.bg = classic ? t.backdrop : "launcher";
   const v = { "--bg": t.bg, "--bg-rgb": hexRgb(t.bg), "--tint-rgb": t.tint, "--text-rgb": t.text, "--brand": acc, "--acc-rgb": hexRgb(acc),
     "--acc2-rgb": hexRgb(t.accent2), "--pv-font": `"${FONT_FAMILY[font] || "Geist"}", system-ui, sans-serif` };
   for (const [k, x] of Object.entries(v)) pv.style.setProperty(k, x);
@@ -8193,6 +8360,7 @@ function pvClock() {
   $("#pv-day").textContent = now.toLocaleDateString(UI_LOCALE, { weekday: "long", day: "numeric", month: "long" });
 }
 function renderDesign() {
+  drawWallpapers();
   const id = curTheme(), cur = THEMES[id];
   const font = design.font || cur.font, acc = design.accent || cur.accent;
   setHTML($("#ds-looks"), Object.entries(THEMES).map(([k, t]) => `<button class="ds-item" type="button" data-theme="${k}" aria-pressed="${k === id}">
@@ -8219,7 +8387,7 @@ $("#ds-looks").addEventListener("focusin", (e) => { const b = e.target.closest("
 $("#ds-looks").addEventListener("focusout", () => paintPreview(curTheme()));
 $("#v-design").addEventListener("click", (e) => {
   const look = e.target.closest(".ds-item[data-theme]");
-  if (look) return setDesign({ theme: look.dataset.theme, accent: null, bg: null, font: null });
+  if (look) return setDesign({ theme: look.dataset.theme, accent: null, font: null });
   const cur = THEMES[curTheme()];
   const sw = e.target.closest("button[data-acc]");
   if (sw) return setDesign({ accent: sw.dataset.acc || null });
@@ -8285,7 +8453,7 @@ void main() {
   function draw() { gl.uniform1f(U.t, still ? 0 : performance.now() / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   function stop() { clearInterval(timer); timer = 0; cv?.classList.remove("on"); }
   function sync() {
-    const want = document.documentElement.dataset.bg === "contour" && !document.hidden;
+    const want = document.documentElement.dataset.bg === "contour" && !document.hidden && !$("#app").classList.contains("launching");
     if (!want) return stop();
     if (timer || broken) return;
     if (!cv) init();
@@ -8359,6 +8527,166 @@ function renderHero(o) {
     try { el.style.d = `path("${d}")`; } catch {}
   }
 }
+
+/* Reuse the existing home tiles as the source for routes, order and live labels. */
+const scenes = {
+  minecraft: "twilight", discord: "nebula", filetools: "lake", music: "tokyo",
+  system: "northern", tools: "ocean", wallet: "dunes", training: "forest",
+  grades: "cabin", camera: "waves", power: "northern", hero: "twilight"
+};
+$("#service-link").textContent = UI_LANG === "de" ? "Dienste" : "Services";
+$("#service-link").addEventListener("click", e => {
+  e.preventDefault();
+  $("button[aria-pressed=true]", covers)?.focus();
+});
+const covers = $("#covers");
+const homeGrid = $("#v-home .bento");
+let selectedService = "minecraft";
+let launcherData = null;
+let requestedScene = "";
+
+function wallpaper(name, thumbnail = false) {
+  if (name === "twilight") return "../img/bg/twilight.webp";
+  return "../img/bg/" + name + (thumbnail ? "-t" : "") + ".jpg";
+}
+function changeScene(name) {
+  if (name === requestedScene) return;
+  requestedScene = name;
+  const image = new Image();
+  image.alt = "";
+  image.onload = () => {
+    if (requestedScene !== name) return;
+    const scene = $("#scene");
+    const previous = $("img.visible", scene);
+    scene.replaceChildren(...(previous ? [previous, image] : [image]));
+    requestAnimationFrame(() => image.classList.add("visible"));
+  };
+  image.onerror = () => {
+    if (requestedScene !== name) return;
+    requestedScene = "";
+    if (name !== "twilight") changeScene("twilight");
+  };
+  image.src = wallpaper(name);
+}
+function serviceName(tile) {
+  const id = tileId(tile);
+  const names = { minecraft: "Minecraft", discord: "Discord", filetools: "Files", music: "Radio", hero: "Overview", system: "System", tools: "Tools" };
+  return window.tr(names[id] || $("h2", tile).textContent);
+}
+function sceneOrder(a, b) {
+  const order = Object.keys(scenes);
+  return order.indexOf(tileId(a)) - order.indexOf(tileId(b));
+}
+function syncLauncher() {
+  const active = currentView === "home" && design.bg !== "classic" && tilePrefs.editing !== "home";
+  $("#app").classList.toggle("launching", active);
+  contourBg();
+  if (!active) return;
+  const tiles = hubTiles(homeGrid).filter(t => !t.matches(".hid,.cam-off"));
+  if (!tilePrefs.tiles.home?.order?.length) tiles.sort(sceneOrder);
+  const ids = tiles.map(tileId);
+  if (!ids.includes(selectedService)) selectedService = ids[0];
+  const positions = Object.keys(scenes);
+  covers.innerHTML = tiles.map(tile => {
+    const id = tileId(tile);
+    const index = positions.indexOf(id);
+    const title = esc(serviceName(tile));
+    return `<button data-service="${id}" title="${title}" aria-label="${title}" style="--pos:${index % 4 * 100 / 3}% ${Math.floor(index / 4) * 50}%"></button>`;
+  }).join("");
+  $("#feature").hidden = !tiles.length;
+  selectService(selectedService);
+}
+function selectService(id) {
+  selectedService = id;
+  for (const button of covers.children) {
+    const selected = button.dataset.service === id;
+    button.setAttribute("aria-pressed", selected);
+    button.tabIndex = selected ? 0 : -1;
+    if (selected) button.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  const fixed = design.bg?.startsWith("p-") && Object.values(scenes).includes(design.bg.slice(2));
+  changeScene(fixed ? design.bg.slice(2) : scenes[id] || "twilight");
+  updateFeature();
+}
+function updateFeature() {
+  if (!$("#app").classList.contains("launching")) return;
+  const id = selectedService;
+  const tile = hubTiles(homeGrid).find(t => tileId(t) === id);
+  const sys = launcherData?.system;
+  const values = sys && !sys.stale ? [Math.round(sys.cpu), sys.mem_pct, sys.disk_pct] : ["–","–","–"];
+  setHTML($("#readings"), ["CPU","RAM","SSD"].map((label,i) =>
+    `<span>${icon(["cpu","chip","server"][i])}${label} ${esc(values[i])}%</span>`).join(""));
+  if (!tile) return;
+  const status = $(".pill", tile);
+  $("#service-state").className = status?.className || "pill";
+  $("#service-state").replaceChildren(document.createElement("i"), status?.textContent || $("#today").textContent);
+  $("#service-name").textContent = serviceName(tile);
+  const mc = launcherData?.minecraft;
+  const start = id === "minecraft" && mc?.state === "offline";
+  let detail = $("p", tile)?.textContent || "";
+  if (id === "hero") detail = $("#hero-say").textContent;
+  if (id === "minecraft" && mc) {
+    detail = "Java Edition";
+    if (mc.state === "online") detail += ` · ${mc.online.length} / ${mc.max} ${UI_LANG === "de" ? "Spieler" : "players"}`;
+  }
+  $("#launch-options").hidden = !start;
+  if (!launcherData && id !== "tools") {
+    $("#service-state").textContent = window.tr("No data");
+    detail = "";
+  }
+  $("#service-detail").textContent = detail;
+  $("#launch-start").hidden = !start;
+  $("#launch-open").hidden = start;
+  $("#launch-open").href = $("#launch-options").href = tile.getAttribute("href") || "#system";
+}
+covers.addEventListener("click", e => {
+  const button = e.target.closest("button");
+  if (!button) return;
+  if (selectedService === button.dataset.service) $("#launch-open").click();
+  else selectService(button.dataset.service);
+});
+document.addEventListener("keydown", e => {
+  if (!authed || !$("#app").classList.contains("launching") || !$("#gs").hidden || !$("#modal").hidden ||
+      e.altKey || e.ctrlKey || e.metaKey || !covers.children.length) return;
+  if (e.target !== document.body && !covers.contains(e.target)) return;
+  if (e.key === "Enter" && e.target === document.body) return $("#launch-open").click();
+  if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+  e.preventDefault();
+  const buttons = Array.from(covers.children);
+  let index = buttons.findIndex(b => b.dataset.service === selectedService);
+  index += e.key === "ArrowLeft" ? -1 : 1;
+  if (e.key === "Home") index = 0;
+  if (e.key === "End") index = buttons.length - 1;
+  const button = buttons[(index + buttons.length) % buttons.length];
+  selectService(button.dataset.service);
+  button.focus({ preventScroll: true });
+});
+$("#launch-start").addEventListener("click", e => startMinecraft(e.currentTarget, loadOverview));
+function launchMenu(open) {
+  $("#dock").classList.toggle("expanded", open);
+  $("#launch-menu").setAttribute("aria-expanded", open);
+}
+document.addEventListener("click", e => {
+  launchMenu(!!e.target.closest("#launch-menu") && !$("#dock").classList.contains("expanded"));
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") launchMenu(false);
+});
+function drawWallpapers() {
+  const de = UI_LANG === "de";
+  $("#wall-title").textContent = de ? "Startseite" : "Home screen";
+  const choices = [["", de ? "Automatisch" : "Automatic"], ["classic", de ? "Kacheln" : "Tiles"]];
+  for (const name of new Set(Object.values(scenes))) choices.push(["p-" + name, name]);
+  setHTML($("#wallpapers"), choices.map(([value, name]) => {
+    const photo = value.startsWith("p-");
+    const style = photo ? `background-image:url('${wallpaper(name,true)}')` : "";
+    return `<button data-wall="${value}" style="${style}" aria-pressed="${value === (design.bg || "")}" title="${name}" aria-label="${name}">${photo ? "" : name}</button>`;
+  }).join(""));
+}
+$("#wallpapers").addEventListener("click", e => {
+  const button = e.target.closest("[data-wall]");
+  if (button) setDesign({ bg: button.dataset.wall || null });
+});
 
 // Dock: every main area is one tap away, from anywhere.
 const DOCK = [
