@@ -112,6 +112,7 @@ function applyDesign(d) {
   r.dataset.bg = t.backdrop;           // every look brings its own background
   if (/^p-[a-z]+$/.test(r.dataset.bg)) set("--bg-img", `url("../img/bg/${r.dataset.bg.slice(2)}.jpg")`);
   r.dataset.radius = d.radius;
+  r.classList.toggle("twilight", d.bg !== "classic");
   r.dataset.font = d.font || t.font || "geist";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
   if (typeof window.onDesign === "function") window.onDesign(d);
@@ -1840,12 +1841,7 @@ main { padding-bottom: 128px; }
 }
 /* Twilight home. The original grid remains the layout editor. */
 #scene, #launcher, .launch-links, .launch-logo, #launch-menu { display: none; }
-#app.launching {
-  --edge: max(3.2vw, 22px, env(safe-area-inset-left));
-  --cover: clamp(66px, min(6.4vw, 11vh), 118px);
-  color: white;
-}
-.launching #scene {
+.twilight #scene {
   display: block; position: fixed; inset: 0; z-index: -1;
   background: #100e20;
 }
@@ -1857,41 +1853,41 @@ main { padding-bottom: 128px; }
   background: linear-gradient(90deg, #060817b8, #090a1938 48%, transparent 76%),
     linear-gradient(#06081955, transparent 26%, transparent 68%, #030617b8);
 }
-.launching .top-in { max-width: none; height: clamp(68px, 10svh, 110px); padding: 0 var(--edge); }
-.launching .wordmark { font-size: clamp(18px, 1.7vw, 30px); min-width: 0; }
-.launching .wordmark b { font-weight: 580; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.launching .launch-logo { display: flex; }
+.twilight .top-in { max-width: none; height: var(--top-height); padding: 0 var(--edge); }
+.twilight .wordmark { font-size: clamp(18px, 1.7vw, 30px); min-width: 0; }
+.twilight .wordmark b { font-weight: 580; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.twilight .launch-logo { display: flex; }
 .launch-logo svg.i { width: 1.2em; height: 1.2em; }
-.launching .launch-links { display: flex; gap: 3vw; margin-left: 3vw; font-size: clamp(15px, 1.35vw, 23px); }
+.twilight .launch-links { display: flex; gap: 3vw; margin-left: 3vw; font-size: clamp(15px, 1.35vw, 23px); }
 .launch-links a { text-decoration: none; opacity: .8; }
-.launch-links a:hover, .launch-links a:first-child { opacity: 1; }
-.launching .top-r { flex: none; gap: 1vw; }
-.launching .top-r :is(.icon-btn,.clock) { color: white; font-size: clamp(16px,1.4vw,24px); }
-.launching .top-r svg.i { width: 1.15em; height: 1.15em; }
-.launching #launch-menu { display: grid; position: relative; }
-.launching:has(#dock .dot) #launch-menu::after {
+.launch-links a:hover, .launch-links a[aria-current] { opacity: 1; }
+.twilight .top-r { flex: none; gap: 1vw; }
+.twilight .top-r :is(.icon-btn,.clock) { color: white; font-size: clamp(16px,1.4vw,24px); }
+.twilight .top-r svg.i { width: 1.15em; height: 1.15em; }
+.twilight #launch-menu { display: grid; position: relative; }
+.twilight:has(#dock .dot) #launch-menu::after {
   content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand);
 }
-.launching #dock, .launching #v-home > :is(.deck-head,.bento) { display: none; }
-.launching #dock.expanded {
-  display: grid; position: fixed; inset: calc(clamp(68px,10svh,110px) + env(safe-area-inset-top)) var(--edge) auto auto;
+.twilight #dock, .launching #v-home > :is(.deck-head,.bento) { display: none; }
+.twilight #dock.expanded {
+  display: grid; position: fixed; inset: calc(var(--top-height) + env(safe-area-inset-top)) var(--edge) auto auto;
   transform: none; background: rgb(var(--tint-rgb) / .98); width: 220px;
   max-height: calc(100dvh - 130px); overflow: auto; gap: 1px; border-radius: var(--r-lg);
 }
-.launching #dock a { display: flex; gap: 14px; padding: 0 14px; width: 100%; max-width: none; height: 42px; transform: none; }
-.launching #dock a span { all: unset; }
-.launching #dock a::after, .launching #dock hr { display: none; }
+.twilight #dock a { display: flex; gap: 14px; padding: 0 14px; width: 100%; max-width: none; height: 42px; transform: none; }
+.twilight #dock a span { all: unset; }
+.twilight #dock a::after, .twilight #dock hr { display: none; }
 .launching main { padding: 0; max-width: none; }
 .launching #launcher {
-  display: flex; flex-direction: column; min-height: calc(100svh - clamp(68px,10svh,110px) - env(safe-area-inset-top));
-  padding: clamp(16px,6svh,86px) 0 max(22px,4svh,env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; min-height: calc(100svh - var(--top-height) - env(safe-area-inset-top) - var(--cover) - 24px - clamp(16px,6svh,86px));
+  padding: 0 0 max(22px,4svh,env(safe-area-inset-bottom));
   text-shadow: 0 2px 12px #08071866;
 }
-#covers { display: flex; gap: calc(var(--cover) * .19); align-items: center; padding: 12px var(--edge); overflow-x: auto; scrollbar-width: none; scroll-padding: var(--edge); }
+#covers { display: none; gap: calc(var(--cover) * .19); align-items: center; padding: 12px var(--edge); overflow-x: auto; scrollbar-width: none; scroll-padding: var(--edge); }
 #covers button {
   flex: none; width: var(--cover); aspect-ratio: 1; padding: 0; border: 0;
   background: #362741 url("../img/twilight-icons.webp") var(--pos) / 400% 300%;
-  border-radius: min(var(--r-lg), 16%); transition: transform .24s var(--ease), opacity .24s;
+  border-radius: min(var(--r-lg), 16%); transition: width .32s var(--ease), transform .24s var(--ease), opacity .24s;
   box-shadow: 0 6px 20px #0003; opacity: .87;
 }
 #covers button:hover { opacity: 1; transform: translateY(-3px); }
@@ -1917,12 +1913,12 @@ main { padding-bottom: 128px; }
 #wallpapers button { border: 1px solid var(--line-2); padding: 0; width: 96px; height: 58px; border-radius: var(--r-md); background: var(--panel) center / cover; font-size: 13px; }
 #wallpapers button[aria-pressed=true] { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (max-width: 800px) {
-  .launching .launch-links { display: none; }
-  .launching .top-r { gap: 0; }
-  .launching .top-l { gap: 0; }
-  .launching .wordmark { gap: 6px; font-size: 16px; }
-  .launching .top-in { gap: 4px; }
-  .launching #scene img { object-position: 64% center; }
+  .twilight .launch-links { display: none; }
+  .twilight .top-r { gap: 0; }
+  .twilight .top-l { gap: 0; }
+  .twilight .wordmark { gap: 6px; font-size: 16px; }
+  .twilight .top-in { gap: 4px; }
+  .twilight #scene img { object-position: 64% center; }
   #feature h1 { font-size: clamp(32px, 9vw, 56px); }
   #scene::after { background: linear-gradient(#03061780, #03061712 24%, #04051a80 48%, #04051a44 75%, #030617cc); }
   #readings span { gap: 5px; }
@@ -1942,8 +1938,148 @@ main { padding-bottom: 128px; }
 .pv-launch strong { font-size: clamp(24px, 3vw, 46px); letter-spacing: -.04em; }
 #launch-options svg { transform: rotate(90deg); }
 #launch-start svg { display: block; fill: currentColor; }
+
+/* The same service row folds down when entering a panel. */
+.twilight {
+  --edge: max(3.2vw, 22px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --top-height: clamp(64px, 8svh, 84px);
+  --glass: linear-gradient(125deg, rgb(var(--tint-rgb) / .86), rgb(var(--tint-rgb) / .68));
+  --soft: rgb(var(--text-rgb) / .81);
+  --dim: rgb(var(--text-rgb) / .66);
+  --line: rgb(255 255 255 / .15);
+  --line-2: rgb(255 255 255 / .26);
+}
+.twilight #app {
+  --cover: clamp(44px, 3.8vw, 62px);
+  --inset: max(var(--edge), (100vw - 1200px) / 2);
+}
+.twilight #app.launching {
+  --top-height: clamp(68px, 10svh, 110px);
+  --cover: clamp(66px, min(6.4vw, 11vh), 118px);
+  --inset: var(--edge);
+  color: white;
+}
+.twilight :is(#theme-bg,#glow,.crumb) { display: none; }
+.twilight #scene::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, #070a1a66, #080a1b55 30%, rgb(var(--bg-rgb) / .78) 96%);
+  transition: opacity .35s;
+}
+.twilight:has(#app.launching:not([hidden])) #scene::before { opacity: 0; }
+.twilight .login { display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: auto; }
+.twilight .login form { background: var(--glass); }
+.twilight .login .mark { font-size: clamp(26px,5vw,39px); overflow-wrap: anywhere; }
+.twilight .top { color: white; text-shadow: 0 1px 8px #0006; }
+.twilight .launch-links a { flex: none; position: relative; }
+.twilight .launch-links a[aria-current]::after {
+  content: ""; position: absolute; bottom: -6px; left: 20%; width: 60%; height: 2px; background: currentColor;
+}
+.twilight #back { flex: none; background: #080a193b; color: white; }
+.twilight #dock.expanded a { flex: none; }
+.twilight #covers {
+  display: flex; padding-inline: var(--inset); scroll-padding-inline: var(--inset);
+  transition: gap .32s var(--ease), padding .32s var(--ease);
+}
+.twilight #covers:empty { display: none; }
+.twilight .launching #covers { padding-top: calc(12px + clamp(16px,6svh,86px)); }
+.twilight #app:not(.launching) #covers button:not([aria-pressed=true],:hover,:focus-visible) { opacity: .73; }
+.twilight #app:not(.launching) main {
+  max-width: none; padding: 0 var(--inset) calc(48px + env(safe-area-inset-bottom));
+}
+.twilight .view { min-width: 0; }
+.twilight .view.enter { animation: twilight-panel .32s var(--ease); }
+@keyframes twilight-panel { from { opacity: 0; transform: translateY(12px); } }
+.twilight .panel-head { margin: clamp(18px,4svh,48px) 0 26px; align-items: center; }
+.twilight .panel-head > * { min-width: 0; max-width: 100%; }
+.twilight .panel-head h1, .twilight .up-hero h1 {
+  font-size: clamp(34px,4vw,62px); line-height: 1.08; letter-spacing: -.045em;
+  color: white; text-shadow: 0 2px 18px #05061660;
+}
+.twilight .panel-head .sub { font-size: 15px; color: #ffffffe0; text-shadow: 0 1px 5px #0009; }
+.twilight :is(.panel-head .btn,.panel-head .pill,.panel-head .chip,.drop:not(.over),.seg,.ds-item) {
+  background-color: rgb(var(--tint-rgb) / .63); color: white;
+}
+.twilight .panel-head .chip { max-width: 100%; overflow-wrap: anywhere; }
+.twilight .panel-head .btn { min-height: 42px; padding-inline: 20px; font-size: 14px; }
+.twilight #v-studio .is-tabs { background: rgb(var(--tint-rgb) / .74); }
+.twilight #v-studio .is-tabs button[aria-pressed="true"],
+.twilight :is(.panel-head .btn.primary,.seg button[aria-selected="true"]) {
+  background: white; color: #10101b; text-shadow: none; font-weight: 600;
+}
+.twilight .seg button { height: 36px; }
+.twilight .btn.danger { background: #561d2ad9; color: #ffe6e6; border-color: #ff9a9a66; }
+.twilight .btn:hover:not(:disabled), .twilight .chip:hover { box-shadow: 0 0 0 2px #ffffff90; }
+.twilight :focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.twilight .pill.ok i { background: #78ebaf; }
+.twilight .pill.warn i { background: #ffcd87; }
+.twilight #app :is(.card,.clip,.gr-sub,.tile:not(.slot,.ghost),.up-page), .twilight :is(.gs-box,.modal) {
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 #ffffff09, 0 10px 32px #04061a22;
+}
+@media (hover: hover) and (min-width: 801px) {
+  .twilight #app :is(.card,.tile:not(.slot,.ghost),.up-page,.gr-sub) {
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  }
+}
+.twilight #app .card.danger { border-color: #ff9a9a77; }
+.twilight .card-head h3 { font-size: 16px; }
+.twilight .card .input, .twilight .modal .input { background-color: #06071755; }
+.twilight select.input option { background: var(--surface); }
+.twilight .up-page { border-radius: var(--r-lg); border: 1px solid var(--line); padding: clamp(18px,3vw,40px); margin-top: 24px; }
+.twilight .up-more { margin-top: 28px; }
+.twilight .up-row { flex-wrap: wrap; gap: 6px; padding-block: 8px; overflow-wrap: anywhere; }
+.twilight .up-row > span { flex-wrap: wrap; }
+.twilight #mc-offline .empty { text-align: center; }
+.twilight #mc-offline .tile-icon {
+  width: 74px; height: 74px; border-radius: var(--r-md);
+  background: url("../img/twilight-icons.webp") 0 0 / 400% 300%;
+}
+.twilight #mc-offline .tile-icon svg { display: none; }
+.twilight .toast, .twilight .vo-pill { bottom: max(24px,env(safe-area-inset-bottom)); }
+.twilight .deck-head:has([data-tiles-done]) { top: calc(var(--top-height) + env(safe-area-inset-top)); z-index: 21; }
+.twilight .deck-head .edit-bar { background: var(--surface); border-radius: var(--r-lg); padding: 6px; }
+
+/* Tool collections share the launcher's artwork, with room for live status. */
+.twilight nav.tiles.two { grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 16px; }
+.twilight nav.tiles.two > .tile {
+  grid-column: auto; min-height: 206px; border-radius: var(--r-lg); padding: 20px;
+}
+.twilight nav.tiles.two > .tile .tile-icon {
+  background: #302241 url("../img/twilight-tools.webp") var(--pos) / 400% 300%;
+  border-radius: min(18%,var(--r-md)); width: 70px; height: 70px;
+}
+.twilight nav.tiles.two .tile-icon svg { display: none; }
+.twilight nav.tiles.two .tile h2 { font-size: 21px; line-height: 1.18; margin: 18px 0 6px; overflow-wrap: anywhere; }
+.twilight nav.tiles.two .tile .tile-foot { min-height: 0; padding-top: 12px; }
+.twilight nav.tiles.two .tile-foot:empty { display: none; }
+.twilight nav.tiles.two:not(.editing) .tile:is(:hover,:focus-visible) { border-color: white; outline: 1px solid white; outline-offset: 2px; }
+.twilight nav.tiles.two.editing .pill { visibility: hidden; }
+@media (max-width: 800px) {
+  .twilight { --edge: max(16px,env(safe-area-inset-left),env(safe-area-inset-right)); }
+  .twilight .panel-head { margin: 16px 0 20px; gap: 12px; }
+  .twilight .panel-head h1 { font-size: clamp(28px,7vw,38px); }
+  .twilight .panel-head .sub { font-size: 14px; }
+  .twilight .panel-head .btn { padding-inline: 14px; }
+  .twilight .seg button { padding: 0 12px; }
+  .twilight .login { justify-content: safe center; }
+  .twilight #scene::before { background: linear-gradient(#06081955, #06081980 25%, rgb(var(--bg-rgb) / .78)); }
+  .twilight .gr-termbar .seg { margin-bottom: 0; }
+  .twilight .gr-termbar .seg button { padding: 0 clamp(6px,2.4vw,12px); }
+  .twilight nav.tiles.two { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .twilight nav.tiles.two > .tile { min-height: auto; padding: 14px; }
+  .twilight nav.tiles.two .tile h2 { white-space: normal; font-size: 16px; margin: 14px 0 10px; }
+  .twilight nav.tiles.two > .tile .tile-icon { width: 52px; height: 52px; }
+  .twilight nav.tiles.two .tile .pill { margin-top: auto; }
+  .twilight nav.tiles.two.editing { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .twilight .panel-head .edit-bar .btn { min-height: 36px; }
+  .twilight .panel-head .edit-bar { margin-left: auto; }
+  .twilight nav.tiles.two .tile > p { display: block; order: 2; font-size: 12px; margin-bottom: 12px; overflow-wrap: anywhere; }
+  .twilight nav.tiles.two .tile .pill { order: 3; }
+}
 @media (prefers-reduced-motion: reduce) {
-  #scene img, #covers button { transition: none; }
+  #scene img, .twilight #scene::before, .twilight #covers, #covers button { transition: none; }
 }
 </style>
 </head>
@@ -1953,6 +2089,7 @@ main { padding-bottom: 128px; }
 <div id="theme-bg" aria-hidden="true"></div>
 <div id="glow" aria-hidden="true"></div>
 <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><linearGradient id="hv-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--brand-2)"/><stop offset="1" style="stop-color: var(--brand)"/></linearGradient></defs></svg>
+<div id="scene" aria-hidden="true"></div>
 <div class="login" id="login" hidden>
   <div class="login-bg" id="login-bg" aria-hidden="true"></div>
   <form id="login-form" autocomplete="on">
@@ -1969,7 +2106,6 @@ main { padding-bottom: 128px; }
 
 <!-- ======================= APP ======================= -->
 <div id="app" hidden>
-  <div id="scene" aria-hidden="true"></div>
   <div class="backdrop" id="app-bg" aria-hidden="true"></div>
   <header class="top" id="top">
     <div class="top-in">
@@ -1989,11 +2125,11 @@ main { padding-bottom: 128px; }
     </div>
   </header>
 
+  <nav id="covers" aria-label="Panels"></nav>
   <main>
     <!-- ---------- HOME ---------- -->
     <section class="view" id="v-home">
       <div id="launcher">
-        <nav id="covers" aria-label="Panels"></nav>
         <section id="feature">
           <span id="service-state" class="pill"></span>
           <h1 id="service-name"></h1>
@@ -3487,9 +3623,8 @@ function signedOut() {
   authed = false;
   stopTimers();
   $("#app").hidden = true;
-  $("#app").classList.remove("launching");
-  contourBg();
   launcherData = null;
+  syncLauncher();
   $("#login").hidden = false;
   loginVideo(true);
   closeModal(null);
@@ -3629,6 +3764,11 @@ $("#back").addEventListener("click", () => { location.hash = $("#back").dataset.
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!$("#modal").hidden) { closeModal(null); return; }
+  if ($("#dock").classList.contains("expanded")) {
+    launchMenu(false);
+    $("#launch-menu").focus();
+    return;
+  }
   const tag = document.activeElement?.tagName;
   if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") { document.activeElement.blur(); return; }
   if (!$("#back").hidden) $("#back").click();
@@ -8343,10 +8483,9 @@ function paintPreview(id) {
   const t = THEMES[id], mine = id === curTheme();
   const acc = (mine && design.accent) || t.accent, font = (mine && design.font) || t.font;
   const pv = $("#ds-pv");
-  const classic = design.bg === "classic" || !mine;
+  const classic = design.bg === "classic";
   pv.classList.toggle("preview-launch", !classic);
-  const fixed = design.bg?.slice(2);
-  const photo = Object.values(scenes).includes(fixed) ? fixed : "twilight";
+  const photo = sceneFor(design, selectedService);
   pv.style.setProperty("--scene-image", 'url("' + wallpaper(photo) + '")');
   pv.dataset.bg = classic ? t.backdrop : "launcher";
   const v = { "--bg": t.bg, "--bg-rgb": hexRgb(t.bg), "--tint-rgb": t.tint, "--text-rgb": t.text, "--brand": acc, "--acc-rgb": hexRgb(acc),
@@ -8453,7 +8592,7 @@ void main() {
   function draw() { gl.uniform1f(U.t, still ? 0 : performance.now() / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   function stop() { clearInterval(timer); timer = 0; cv?.classList.remove("on"); }
   function sync() {
-    const want = document.documentElement.dataset.bg === "contour" && !document.hidden && !$("#app").classList.contains("launching");
+    const want = document.documentElement.dataset.bg === "contour" && !document.hidden && !document.documentElement.classList.contains("twilight");
     if (!want) return stop();
     if (timer || broken) return;
     if (!cv) init();
@@ -8465,9 +8604,10 @@ void main() {
   document.addEventListener("visibilitychange", sync);
   return sync;
 })();
-contourBg();
-window.onDesign = () => {
-  contourBg(); if (typeof loginVideo === "function" && authed !== undefined) loginVideo(!$("#login").hidden); };
+window.onDesign = look => {
+  syncLauncher(look);
+  loginVideo(!$("#login").hidden);
+};
 
 /* ============================== command deck ============================== */
 // Hero on the home page: big clock, three live rings and the CPU wave.
@@ -8535,7 +8675,15 @@ const scenes = {
   grades: "cabin", camera: "waves", power: "northern", hero: "twilight"
 };
 $("#service-link").textContent = UI_LANG === "de" ? "Dienste" : "Services";
+// Both sprite sheets contain four columns and three rows.
+const spritePosition = i => (i % 4 * 100 / 3) + "% " + (Math.floor(i / 4) * 50) + "%";
+const toolIcons = ["files","clips","paste","bots","compressor","studio","voice","convert","cutout","upscale","downloader","roblox"];
+for (const tile of $$(".tiles.two[data-hub] > .tile")) {
+  const index = toolIcons.indexOf(tileId(tile));
+  if (index >= 0) tile.style.setProperty("--pos", spritePosition(index));
+}
 $("#service-link").addEventListener("click", e => {
+  if (currentView !== "home") return;
   e.preventDefault();
   $("button[aria-pressed=true]", covers)?.focus();
 });
@@ -8557,9 +8705,12 @@ function changeScene(name) {
   image.onload = () => {
     if (requestedScene !== name) return;
     const scene = $("#scene");
-    const previous = $("img.visible", scene);
-    scene.replaceChildren(...(previous ? [previous, image] : [image]));
-    requestAnimationFrame(() => image.classList.add("visible"));
+    const last = scene.querySelector("img.visible:last-child") || scene.querySelector("img.visible");
+    if (last) scene.replaceChildren(last, image);
+    else scene.replaceChildren(image);
+    requestAnimationFrame(() => {
+      if (requestedScene === name) image.classList.add("visible");
+    });
   };
   image.onerror = () => {
     if (requestedScene !== name) return;
@@ -8577,37 +8728,70 @@ function sceneOrder(a, b) {
   const order = Object.keys(scenes);
   return order.indexOf(tileId(a)) - order.indexOf(tileId(b));
 }
-function syncLauncher() {
-  const active = currentView === "home" && design.bg !== "classic" && tilePrefs.editing !== "home";
-  $("#app").classList.toggle("launching", active);
+function sceneFor(look, id) {
+  const fixed = look.bg?.startsWith("p-") && look.bg.slice(2);
+  if (fixed && (fixed === "voxel" || Object.values(scenes).includes(fixed))) return fixed;
+  return scenes[id] || "twilight";
+}
+function syncLauncher(look = design) {
+  const twilight = look.bg !== "classic";
+  const home = currentView === "home";
+  const editing = home && tilePrefs.editing === "home";
+  $("#app").classList.toggle("launching", authed && twilight && home && !editing);
   contourBg();
-  if (!active) return;
+  if (!twilight || !authed) {
+    launchMenu(false);
+    if (twilight) changeScene(sceneFor(look));
+    return;
+  }
+
+  const group = DOCK_GROUP[currentView] || currentView;
+  const section = ["system","tools","design","updates"].includes(group) ? group : "";
+  for (const link of $$(".launch-links a")) {
+    if (link.getAttribute("href") === "#" + section) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  covers.hidden = editing;
   const tiles = hubTiles(homeGrid).filter(t => !t.matches(".hid,.cam-off"));
   if (!tilePrefs.tiles.home?.order?.length) tiles.sort(sceneOrder);
-  const ids = tiles.map(tileId);
-  if (!ids.includes(selectedService)) selectedService = ids[0];
   const positions = Object.keys(scenes);
-  covers.innerHTML = tiles.map(tile => {
+  setHTML(covers, tiles.map(tile => {
     const id = tileId(tile);
-    const index = positions.indexOf(id);
     const title = esc(serviceName(tile));
-    return `<button data-service="${id}" title="${title}" aria-label="${title}" style="--pos:${index % 4 * 100 / 3}% ${Math.floor(index / 4) * 50}%"></button>`;
-  }).join("");
+    return `<button data-service="${id}" title="${title}" aria-label="${title}" style="--pos:${spritePosition(positions.indexOf(id))}"></button>`;
+  }).join(""));
   $("#feature").hidden = !tiles.length;
-  selectService(selectedService);
+  if (home && !tiles.some(t => tileId(t) === selectedService)) selectedService = tiles.length ? tileId(tiles[0]) : null;
+  selectService(home ? selectedService : group, look);
 }
-function selectService(id) {
-  selectedService = id;
+function selectService(id, look = design) {
+  if (scenes[id]) selectedService = id;
+  let active;
   for (const button of covers.children) {
     const selected = button.dataset.service === id;
     button.setAttribute("aria-pressed", selected);
     button.tabIndex = selected ? 0 : -1;
-    if (selected) button.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (selected) active = button;
   }
-  const fixed = design.bg?.startsWith("p-") && Object.values(scenes).includes(design.bg.slice(2));
-  changeScene(fixed ? design.bg.slice(2) : scenes[id] || "twilight");
+  if (!active && covers.firstElementChild) covers.firstElementChild.tabIndex = 0;
+  revealService(active);
+  changeScene(sceneFor(look, selectedService));
   updateFeature();
 }
+function revealService(active) {
+  if (active && !covers.hidden) {
+    // Only pan the service row. A preference refresh must never move the page.
+    const rect = active.getBoundingClientRect();
+    if (rect.left < 10) covers.scrollLeft += rect.left - 16;
+    else if (rect.right > covers.clientWidth - 10) covers.scrollLeft += rect.right - covers.clientWidth + 16;
+  }
+}
+// When the row finishes expanding, the selected icon may have moved off-screen.
+covers.addEventListener("transitionend", e => {
+  if (e.target === covers.firstElementChild && e.propertyName === "width") {
+    revealService($("button[aria-pressed=true]", covers));
+  }
+});
 function updateFeature() {
   if (!$("#app").classList.contains("launching")) return;
   const id = selectedService;
@@ -8642,24 +8826,42 @@ function updateFeature() {
 covers.addEventListener("click", e => {
   const button = e.target.closest("button");
   if (!button) return;
+  if (currentView !== "home") {
+    const tile = hubTiles(homeGrid).find(t => tileId(t) === button.dataset.service);
+    location.hash = tile?.getAttribute("href") || "#system";
+    return;
+  }
   if (selectedService === button.dataset.service) $("#launch-open").click();
   else selectService(button.dataset.service);
 });
 document.addEventListener("keydown", e => {
-  if (!authed || !$("#app").classList.contains("launching") || !$("#gs").hidden || !$("#modal").hidden ||
+  const home = $("#app").classList.contains("launching");
+  if (!authed || (!home && !covers.contains(e.target)) || !$("#gs").hidden || !$("#modal").hidden ||
       e.altKey || e.ctrlKey || e.metaKey || !covers.children.length) return;
   if (e.target !== document.body && !covers.contains(e.target)) return;
   if (e.key === "Enter" && e.target === document.body) return $("#launch-open").click();
   if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
   e.preventDefault();
   const buttons = Array.from(covers.children);
-  let index = buttons.findIndex(b => b.dataset.service === selectedService);
+  let index = home ? buttons.findIndex(b => b.dataset.service === selectedService) : buttons.indexOf(e.target);
   index += e.key === "ArrowLeft" ? -1 : 1;
   if (e.key === "Home") index = 0;
   if (e.key === "End") index = buttons.length - 1;
   const button = buttons[(index + buttons.length) % buttons.length];
-  selectService(button.dataset.service);
+  if (home) selectService(button.dataset.service);
+  else revealService(button);
   button.focus({ preventScroll: true });
+});
+// Move between visible tools using their actual grid positions, including custom layouts.
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || !e.key.startsWith("Arrow")) return;
+  const tile = e.target.closest?.(".twilight .tiles.two:not(.editing) > a.tile");
+  if (!tile) return;
+  const items = hubTiles(tile.parentElement).filter(t => t.offsetWidth);
+  const columns = items.filter(t => t.offsetTop === items[0].offsetTop).length;
+  const step = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-columns, ArrowDown:columns}[e.key];
+  const next = items[items.indexOf(tile) + step];
+  if (next) { e.preventDefault(); next.focus(); }
 });
 $("#launch-start").addEventListener("click", e => startMinecraft(e.currentTarget, loadOverview));
 function launchMenu(open) {
@@ -8669,14 +8871,11 @@ function launchMenu(open) {
 document.addEventListener("click", e => {
   launchMenu(!!e.target.closest("#launch-menu") && !$("#dock").classList.contains("expanded"));
 });
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") launchMenu(false);
-});
 function drawWallpapers() {
   const de = UI_LANG === "de";
-  $("#wall-title").textContent = de ? "Startseite" : "Home screen";
-  const choices = [["", de ? "Automatisch" : "Automatic"], ["classic", de ? "Kacheln" : "Tiles"]];
-  for (const name of new Set(Object.values(scenes))) choices.push(["p-" + name, name]);
+  $("#wall-title").textContent = de ? "Dashboard & Hintergrund" : "Dashboard & background";
+  const choices = [["", de ? "Automatisch" : "Automatic"], ["classic", de ? "Klassisch" : "Classic"]];
+  for (const name of new Set([...Object.values(scenes), "voxel"])) choices.push(["p-" + name, name]);
   setHTML($("#wallpapers"), choices.map(([value, name]) => {
     const photo = value.startsWith("p-");
     const style = photo ? `background-image:url('${wallpaper(name,true)}')` : "";
@@ -8694,7 +8893,7 @@ const DOCK = [
   ["discord", "#discord", "bot", "Discord"], ["filetools", "#filetools", "folder", "Files"], ["tools", "#tools", "wrench", "Tools"], ["music", "#music", "music", "Radio"],
   null, ["design", "#design", "palette", "Design"], ["updates", "#updates", "update", "Updates"], ["power", "#power", "power", "Power"],
 ];
-const DOCK_GROUP = { bots: "discord", bot: "discord", compressor: "discord", files: "filetools", clips: "filetools", paste: "filetools",
+const DOCK_GROUP = { gsub: "grades", bots: "discord", bot: "discord", compressor: "discord", files: "filetools", clips: "filetools", paste: "filetools",
   studio: "tools", roblox: "tools", voice: "tools", convert: "tools", cutout: "tools", upscale: "tools", downloader: "tools" };
 $("#dock").innerHTML = DOCK.map((d) => (d ? `<a href="${d[1]}" data-dock="${d[0]}" aria-label="${d[3]}">${icon(d[2])}<span>${d[3]}</span></a>` : "<hr>")).join("");
 function syncDock(view) {
@@ -8760,6 +8959,7 @@ $("#install").addEventListener("click", async () => {
 });
 
 /* ============================== start ============================== */
+syncLauncher();
 paintIcons();
 $$(".search [data-icon]").forEach((el) => { el.outerHTML = icon("search"); });
 (async () => {

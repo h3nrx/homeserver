@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.5.1 - Twilight throughout the dashboard · 16 Dec 2026
+
+Twilight now covers sign-in and every admin page. Opening a service keeps its background and folds the launcher into a compact switcher. Nested tools keep their parent service selected. The Design tab still offers automatic backgrounds, a fixed picture and the classic layout.
+
+<details><summary>Deutsch</summary>
+
+Twilight gilt jetzt für die Anmeldung und alle Admin-Seiten. Beim Öffnen eines Dienstes bleibt der Hintergrund erhalten und die Dienstleiste wird kompakter. Auch im Bildstudio bleibt zum Beispiel „Tools“ markiert. Im Design-Tab kannst du weiterhin zwischen automatischen Hintergründen, einem festen Bild und der klassischen Ansicht wählen.
+
+</details>
+
 ## 1.5.0 - Twilight · 14 Dec 2026
 
 Twilight adds a horizontal launcher to the admin home screen. Choose a service with the arrow keys, mouse or touch. Under Design, switch between automatic backgrounds, a fixed image and the original tile layout.

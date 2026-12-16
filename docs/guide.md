@@ -4,7 +4,7 @@
 
 ## Features
 
-Starting with v1.5.0, **Design** lets you switch between Twilight and the original tile layout. In Twilight, select a service with the arrow keys, mouse or touch.
+Under **Design**, pick a fixed background or choose **Automatic** for a different scene per service. On the Twilight home screen, select a service with the arrow keys, mouse or touch. Open it by selecting its icon again. Starting in v1.5.1, the compact row on every admin page lets you switch services directly. The gear menu opens **Design** and **Updates**. Choose **Classic** under **Design** to restore the original tile layout.
 
 ### System
 

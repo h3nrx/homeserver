@@ -4,7 +4,7 @@
 
 ## Funktionen
 
-Ab v1.5.0 findest du unter **Design** das Twilight-Layout und die bisherige Kachelansicht. Im Twilight-Layout wählst du Dienste mit Pfeiltasten, Maus oder Touch.
+Wähle unter **Design** ein festes Hintergrundbild oder **Automatisch**, damit jeder Dienst sein eigenes Motiv bekommt. Auf der Twilight-Startseite wählst du einen Dienst mit Pfeiltasten, Maus oder Touch. Wähle das Symbol erneut, um den Dienst zu öffnen. Ab v1.5.1 kannst du auf jeder Unterseite über die kompakte Leiste direkt den Dienst wechseln. Das Zahnrad öffnet das Menü mit **Design** und **Updates**. Mit **Klassisch** stellst du die bisherige Kachelansicht wieder her.
 
 ### System
 
