@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.6.0 - Admin security · 17 Dec 2026
+
+Change the admin password under **Security** and optionally require a passkey alongside it. Save the single-use recovery code before pairing. Password changes from the panel or the terminal revoke existing sessions without restarting the server. Existing passwords remain valid after the update.
+
+<details><summary>Deutsch</summary>
+
+Unter **Sicherheit** kannst du das Admin-Passwort ändern und optional einen Passkey als zweiten Faktor einrichten. Sichere vorher den einmaligen Wiederherstellungscode. Passwortänderungen im Panel und im Terminal melden alle Geräte ohne Neustart ab. Das Update selbst behält dein bisheriges Passwort bei.
+
+</details>
+
 ## 1.5.1 - Twilight throughout the dashboard · 16 Dec 2026
 
 Twilight now covers sign-in and every admin page. Opening a service keeps its background and folds the launcher into a compact switcher. Nested tools keep their parent service selected. The Design tab still offers automatic backgrounds, a fixed picture and the classic layout.

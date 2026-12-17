@@ -17,7 +17,8 @@ const { pipeline } = require("stream/promises");
 const { RCON_PASSWORD, SERVER_ADDRESS = "", LOCAL_ADDRESS = "" } = process.env;
 const RCON_HOST = process.env.RCON_HOST || "minecraft";
 const RCON_PORT = +(process.env.RCON_PORT || 25575);
-const AUTH_FILE = process.env.AUTH_FILE || "/data/auth.json";
+const auth = require("./auth.js");
+const passkeys = require("./passkey.js");
 
 const IPC_DIR = process.env.IPC_DIR || "/ipc";
 const IPC_CMD = path.join(IPC_DIR, "commands");
@@ -175,16 +176,143 @@ async function agent(action, params = {}, { timeout = 10000 } = {}) {
 }
 
 /* ============================== Password ============================= */
-function scrypt(password, salt) {
-  return new Promise((resolve, reject) => {
-    crypto.scrypt(password, salt, 64, { N: 32768, r: 8, p: 1, maxmem: 128 * 1024 * 1024 },
-      (e, key) => (e ? reject(e) : resolve(key)));
-  });
+function credentials() {
+  try { return auth.read(); }
+  catch { fail(503, "Admin credentials are unavailable."); }
 }
-async function checkPassword(password) {
-  const { salt, hash } = JSON.parse(fs.readFileSync(AUTH_FILE, "utf8"));
-  const actual = await scrypt(password, Buffer.from(salt, "hex"));
-  return crypto.timingSafeEqual(actual, Buffer.from(hash, "hex"));
+function storeCredentials(before, after) {
+  try { auth.commit(before, after); }
+  catch { fail(503, "Could not save credentials. Check permissions or try again."); }
+  if (auth.revision(before) !== auth.revision(after)) sessions.clear();
+}
+function sessionInfo(req) {
+  const token = cookieToken(req);
+  const session = token && sessions.get(token);
+  if (!session) return null;
+  try {
+    if (session.exp > Date.now() && session.revision === auth.revision(auth.read())) return session;
+  } catch { /* missing credentials invalidate access */ }
+  sessions.delete(token);
+  return null;
+}
+
+const sessionCookies = (token, age) => ["/api", "/f"].map(at =>
+  `sid=${token}; Path=${at}; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`);
+
+// Login and sensitive settings share a failure budget. Only login accepts
+// recovery codes. All settings changes require an authenticated session.
+let checking = 0;
+async function authenticate(req, body, login) {
+  const ip = clientIp(req), key = blockKey(ip);
+  const until = (await blockedList()).get(key);
+  const now = Date.now();
+  if (until) fail(403, `Blocked after ${MAX_FAILS} wrong passwords. Try again in ${Math.ceil((until - now) / 3600e3)} h.`);
+  fails = fails.filter(t => now - t < WINDOW_MS);
+  if (fails.length >= MAX_FAILS_GLOBAL) fail(429, "Too many attempts. Try again in 15 minutes.");
+  if (failsByIp.size > 2000) for (const [k,v] of failsByIp) if (!v.some(t => now - t < BLOCK_MS)) failsByIp.delete(k);
+  const mine = (failsByIp.get(key) || []).filter(t => now - t < BLOCK_MS);
+  if (mine.length >= MAX_FAILS) fail(429, "Too many attempts. Try again in 15 minutes.");
+  if (checking >= 2) fail(429, "Please try again shortly.");
+  const before = credentials();
+  mine.push(now);
+  failsByIp.set(key, mine);
+  let valid;
+  checking++;
+  try { valid = await auth.matches(before, body.password); }
+  finally { checking--; }
+  const recovered = login && passkeys.canRecover(before.passkey, body.recovery);
+  const factor = valid && before.passkey && !recovered
+    ? await passkeys.verify(req, before.passkey, login ? "login" : body.action, login ? null : sessionInfo(req), body)
+    : null;
+  if (!valid || (before.passkey && !factor && !recovered)) {
+    fails.push(now);
+    const n = mine.length;
+    console.log(`authentication failed from ${ip} (${n}/${MAX_FAILS})`);
+    if (n >= MAX_FAILS) {
+      await changeBlocked(l => l.set(key, Date.now() + BLOCK_MS));
+      failsByIp.delete(key);
+    }
+    await sleep(700 + Math.random() * 500);
+    if (n >= MAX_FAILS) fail(403, "Too many attempts. Blocked for 24 hours.");
+    fail(login ? 401 : 403, before.passkey ? "Check your password and second factor." :
+      (MAX_FAILS - n === 1 ? "Wrong password. 1 try left." : `Wrong password. ${MAX_FAILS - n} tries left.`));
+  }
+  failsByIp.delete(key);
+  if (auth.revision(before) !== auth.revision(credentials())) fail(409, "Please sign in again.");
+  return { before, recovered, factor };
+}
+
+async function loginRequest(req, res) {
+  const body = await readJson(req, 32768);
+  if (!body) fail(400, "Invalid request.");
+  const { before, recovered, factor } = await authenticate(req, body, true);
+  let active = before;
+  if (recovered || (factor && factor.counter !== before.passkey.counter)) {
+    active = { ...before, passkey: factor };
+    if (recovered) delete active.passkey;
+    storeCredentials(before, active);
+  }
+  console.log(`login ok from ${clientIp(req)}${recovered ? " (code recovery)" : ""}`);
+  const token = crypto.randomBytes(32).toString("hex");
+  sessions.set(token, { exp: Date.now() + SESSION_MS, revision: auth.revision(active) });
+  send(res, 200, { ok: true, recovered }, { "Set-Cookie": sessionCookies(token, SESSION_MS / 1000) });
+}
+
+async function assertionOptions(req, res) {
+  const action = (await readJson(req))?.action;
+  if (!["login","password","disable"].includes(action)) fail(400, "Invalid action.");
+  const session = action === "login" ? null : sessionInfo(req);
+  if (action !== "login" && !session) fail(401, "Please sign in again.");
+  const { passkey } = credentials();
+  if (!passkey) fail(409, "Reload the page.");
+  if (!passkeys.site(req)) fail(400, "Open the panel over HTTPS.");
+  const options = await passkeys.options(req, passkey, action, session);
+  if (!options) fail(400, "Use the HTTPS address where you set up the passkey.");
+  return send(res, 200, options);
+}
+
+async function securityRequest(req, res) {
+  const body = await readJson(req, 65536);
+  const session = sessionInfo(req);
+  if (!session) fail(401, "Please sign in again.");
+  const action = body?.action;
+  if (action === "enable") {
+    const setup = session.setup;
+    delete session.setup;
+    const before = credentials();
+    if (before.passkey) fail(409, "Already enabled.");
+    const passkey = await passkeys.finish(req, setup, body.registration);
+    if (!passkey) fail(409, "Start setup again.");
+    if (sessionInfo(req) !== session) fail(401, "Please sign in again.");
+    storeCredentials(before, { ...before, passkey });
+  } else {
+    if (!["begin","disable","password"].includes(action)) fail(400, "Invalid action.");
+    const { before, factor } = await authenticate(req, body, false);
+    if (sessionInfo(req) !== session) fail(401, "Please sign in again.");
+    if (action === "begin") {
+      if (before.passkey) fail(409, "Already enabled.");
+      if (!passkeys.site(req)) fail(400, "Open the panel over HTTPS.");
+      const { setup, recovery, options } = await passkeys.begin(req);
+      session.setup = setup;
+      return send(res, 200, { recovery, options });
+    }
+    if (action === "disable") {
+      if (!before.passkey) fail(409, "Already disabled.");
+      const after = { ...before };
+      delete after.passkey;
+      storeCredentials(before, after);
+    } else {
+      const next = body.newPassword;
+      if (typeof next !== "string" || Array.from(next).length < 12 || next.length > 256 || next === body.password) {
+        fail(400, "Choose a different password with 12 to 256 characters.");
+      }
+      const changed = await auth.newPassword(next);
+      if (sessionInfo(req) !== session) fail(401, "Please sign in again.");
+      if (factor) changed.passkey = factor;
+      storeCredentials(before, changed);
+    }
+  }
+  send(res, 200, { ok: true, twoFactor: !!credentials().passkey }, { "Set-Cookie": sessionCookies("", 0) });
 }
 
 /* =============================== Helpers ============================= */
@@ -196,13 +324,7 @@ function cookieToken(req) {
   const m = (req.headers.cookie || "").match(/(?:^|;\s*)sid=([a-f0-9]{64})/);
   return m ? m[1] : null;
 }
-function isAuthed(req) {
-  const t = cookieToken(req);
-  const exp = t && sessions.get(t);
-  if (!exp) return false;
-  if (exp < Date.now()) { sessions.delete(t); return false; }
-  return true;
-}
+function isAuthed(req) { return !!sessionInfo(req); }
 function sameOrigin(req) {
   try { return new URL(req.headers.origin).host === req.headers.host; }
   catch { return false; }
@@ -3654,57 +3776,17 @@ async function route(req, res) {
     res.writeHead(ok ? 204 : 403, { "Cache-Control": "no-store" });
     return res.end();
   }
-  if (p === "/api/session" && m === "GET") return send(res, 200, { authed: isAuthed(req) });
+  if (p === "/api/session" && m === "GET") return send(res, 200, { authed: isAuthed(req), twoFactor: !!credentials().passkey });
   // Progress only (no details), so the update screen can follow along while
   // the panel restarts and the old session is gone.
   if (p === "/api/update/state" && m === "GET") {
     const s = await readUpdateStatus();
     return send(res, 200, { state: s.state || "idle", step: s.step || null, to: s.to || null, version: await currentVersion() });
   }
-  if (p === "/api/login" && m === "POST") {
-    const now = Date.now(), ip = clientIp(req), key = blockKey(ip);
-    const until = (await blockedList()).get(key);
-    if (until) fail(403, `Blocked after ${MAX_FAILS} wrong passwords. Try again in ${Math.ceil((until - now) / 3600e3)} h.`);
-    fails = fails.filter((t) => now - t < WINDOW_MS);
-    if (fails.length >= MAX_FAILS_GLOBAL) fail(429, "Too many attempts. Try again in 15 minutes.");
-    const { password } = await readJson(req);
-    if (failsByIp.size > 2000) for (const [k, v] of failsByIp) if (!v.some((t) => now - t < BLOCK_MS)) failsByIp.delete(k);
-    // counted before the check, so many tries at the same moment don't slip through
-    const mine = (failsByIp.get(key) || []).filter((t) => now - t < BLOCK_MS);
-    if (mine.length >= MAX_FAILS) fail(429, "Too many attempts. Try again in 15 minutes.");
-    mine.push(now);
-    failsByIp.set(key, mine);
-    const uncount = () => { const l = failsByIp.get(key); if (l) l.splice(l.indexOf(now), 1); };
-    let ok = false;
-    if (typeof password === "string" && password.length <= 256) {
-      try { ok = await checkPassword(password); }
-      catch { uncount(); fail(503, "No admin password has been set yet."); }
-    }
-    if (!ok) {
-      fails.push(now);
-      const n = mine.length;
-      console.log(`login failed from ${ip} (${n}/${MAX_FAILS})`);
-      if (n >= MAX_FAILS) {
-        await changeBlocked((l) => l.set(key, Date.now() + BLOCK_MS));
-        failsByIp.delete(key);
-        console.log(`login: ${key} blocked for 24 h`);
-      }
-      await sleep(700 + Math.random() * 500);   // slows down guessing
-      if (n >= MAX_FAILS) fail(403, `Blocked after ${MAX_FAILS} wrong passwords. Try again in 24 h.`);
-      fail(401, MAX_FAILS - n === 1 ? "Wrong password. 1 try left." : `Wrong password. ${MAX_FAILS - n} tries left.`);
-    }
-    failsByIp.delete(key);
-    console.log(`login ok from ${ip}`);
-    const token = crypto.randomBytes(32).toString("hex");
-    sessions.set(token, now + SESSION_MS);
-    // the same session for the API and for /f/ (previews and downloads of private
-    // files in the File Host); nowhere else
-    return send(res, 200, { ok: true }, {
-      "Set-Cookie": ["/api", "/f"].map((at) => `sid=${token}; Path=${at}; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_MS / 1000}`),
-    });
-  }
-
+  if (p === "/api/passkey" && m === "POST") return assertionOptions(req, res);
+  if (p === "/api/login" && m === "POST") return loginRequest(req, res);
   if (!isAuthed(req)) fail(401, "Please sign in.");
+  if (p === "/api/security" && m === "POST") return securityRequest(req, res);
 
   if (p === "/api/screen" && m === "GET") return send(res, 200, await agent("screen_get"));
   if (p === "/api/screen" && m === "POST") {
@@ -3721,7 +3803,7 @@ async function route(req, res) {
   }
   if (p === "/api/logout" && m === "POST") {
     sessions.delete(cookieToken(req));
-    return send(res, 200, { ok: true }, { "Set-Cookie": ["/api", "/f"].map((at) => `sid=; Path=${at}; HttpOnly; Secure; SameSite=Strict; Max-Age=0`) });
+    return send(res, 200, { ok: true }, { "Set-Cookie": sessionCookies("", 0) });
   }
   if (p === "/api/overview" && m === "GET") return send(res, 200, await overview());
   if (p === "/api/stats" && m === "GET") return send(res, 200, await readStats());
@@ -3768,11 +3850,15 @@ const server = http.createServer((req, res) => {
 // Node cuts every request off after 5 minutes by default. Big uploads over a
 // normal home connection take longer than that, so give them up to 2 hours.
 server.requestTimeout = 2 * 60 * 60 * 1000;
-server.listen(3000, () => console.log("panel listening on 3000"));
+if (require.main === module) server.listen(3000, () => console.log("panel listening on 3000"));
+module.exports = server;
 
 setInterval(() => {
   const now = Date.now();
-  for (const [t, exp] of sessions) if (exp < now) sessions.delete(t);
+  for (const [t, session] of sessions) {
+    if (session.exp < now) sessions.delete(t);
+    else if (session.setup?.expires <= now) delete session.setup;
+  }
 }, 60 * 60 * 1000).unref();
 
 function robloxRequest(action, params) {

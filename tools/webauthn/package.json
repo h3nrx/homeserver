@@ -1,0 +1,6 @@
+{
+  "name": "homeserver-webauthn-build",
+  "private": true,
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "@simplewebauthn/server": "14.2.1", "esbuild": "0.28.2" }
+}

@@ -115,6 +115,14 @@ Das Skript installiert XFCE, TigerVNC, noVNC, [Sober](https://sober.vinegarhq.or
 3. Öffne **Nützliche Tools → Roblox-Client**. Füge einen Spiel- oder Privatserver-Link ein und klicke auf **Beitreten**. Der SSH-Tunnel darf danach geschlossen werden. Ändere Limits bei gestopptem Client. CPU gilt für den gesamten Rechner in Prozent, RAM in dezimalen MB. Null lässt die jeweilige Vorgabe unverändert. Ein niedriges RAM-Limit kann das Spiel beenden.
 4. **Erneut beitreten** nutzt den lokalen Verlauf mit bis zu 40 Einträgen inklusive privater Einladungsziele. **Verlauf löschen** entfernt diese Einträge. Der Browserverlauf ist separat. Mit `bash ~/panel-agent/roblox.sh disable` stoppst du die Dienste und blendest die Kachel aus. Apps, lokale Daten und die Benutzeroption Linger bleiben erhalten.
 
+## Admin-Passwort und Passkey
+
+Öffne im Admin-Panel das Zahnrad und wähle **Sicherheit**. Gib zum Ändern dein aktuelles Passwort und zweimal das neue ein. Mit **Passwort ändern** werden alle bestehenden Sitzungen ungültig. Wenn du nicht mehr angemeldet bist, kannst du das Passwort im Ubuntu-Terminal des Installationskontos mit `~/bio/set-password.sh` neu setzen. Eine eingerichtete Zwei-Faktor-Anmeldung bleibt dabei erhalten.
+
+**Passkey einrichten** ist optional. Öffne das Panel über seine HTTPS-Adresse in Safari. Gib dein Admin-Passwort ein, sichere den einmaligen Wiederherstellungscode getrennt vom iPad und bestätige den Passkey innerhalb von zwei Minuten. Das iPad nutzt Face ID, Touch ID oder den Gerätecode. Dafür ist keine zusätzliche Authenticator-App erforderlich. Verwende bei der Anmeldung dieselbe Adresse und ein Gerät mit Zugriff auf diesen Passkey.
+
+Bei Verlust wähle auf der Anmeldeseite **Passkey verloren?**. Passwort und Einmalcode zusammen deaktivieren den zweiten Faktor und melden andere Geräte ab. Richte anschließend einen neuen Passkey ein. Ältere Panel-Versionen vor 1.6.0 unterstützen diesen Schutz nicht.
+
 ## Updates
 
 Im Admin-Panel **Updates** öffnen und **Installieren** klicken.
@@ -165,7 +173,7 @@ flowchart LR
   end
 ```
 
-- **Alle Container laufen schreibgeschützt**, ohne zusätzliche Linux-Rechte und mit `no-new-privileges`.
+- **Die Container haben ein schreibgeschütztes Basisdateisystem**, ohne zusätzliche Linux-Rechte und mit `no-new-privileges`.
 - Das Admin-Panel kann keine Shell-Befehle ausführen. Es fragt den kleinen **Panel-Agent**, der nur eine feste Liste von Aktionen kennt.
 - **Login-Sperre** nach 3 falschen Passwörtern, Firewall, gehärtetes SSH und automatische Sicherheitsupdates.
 - Dateien sind standardmäßig privat. Ein Teilen-Link entsteht nur, wenn du einen erstellst.

@@ -274,8 +274,6 @@ else
   echo "    This is the password for https://.../admin/ (at least 12 characters)."
   echo "    Pick a DIFFERENT one than your Ubuntu password and write it down."
   until sudo bash "$HOMEDIR/bio/set-password.sh"; do echo "    Try again:"; done
-  sudo chown -R "$ME:$ME" "$HOMEDIR/bio/panel-data"
-  chmod 755 "$HOMEDIR/bio/panel-data"; chmod 600 "$HOMEDIR/bio/panel-data/auth.json"
 fi
 
 

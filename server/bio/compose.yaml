@@ -46,7 +46,8 @@ services:
       FILES_DIR: /files
     volumes:
       - ./panel:/app:ro
-      - ./panel-data:/data:ro
+      # Separate writable directory for atomic credential rotation.
+      - ./panel-data:/data
       - ../minecraft/control:/control
       - ../minecraft/data/logs:/mc/logs:ro
       - ../minecraft/data/plugins:/mc/plugins

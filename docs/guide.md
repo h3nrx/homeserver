@@ -115,6 +115,14 @@ This installs XFCE, TigerVNC, noVNC, [Sober](https://sober.vinegarhq.org/) and F
 3. Open **Useful Tools → Roblox Client**. Paste a game URL or private server invite and click **Join**. The dashboard works after the SSH tunnel closes. Set limits while stopped. CPU is a percentage of the whole machine, RAM uses decimal MB, and zero means no extra limit. Very low RAM can close the game.
 4. **Join again** uses server-local history (40 entries, including private invite targets). **Clear history** removes these entries. Browser history is separate. To stop the optional services and hide the tile run `bash ~/panel-agent/roblox.sh disable`. Installed apps, local data and user lingering remain.
 
+## Admin password and passkey
+
+Open the gear menu and choose **Security**. Enter the current password and the new password twice. **Change password** invalidates all existing sessions. If you cannot sign in, run `~/bio/set-password.sh` from the installing user's Ubuntu shell. A configured second factor stays enabled.
+
+**Set up passkey** is optional. Open the panel at its HTTPS address in Safari. Enter your password, store the single-use recovery code separately from your iPad, and confirm the passkey within two minutes. Your iPad uses Face ID, Touch ID or its device passcode. No extra authenticator app is required. Sign in at the same address using a device with access to this passkey.
+
+If you lose it, select **Lost your passkey?** at sign-in. Your password and recovery code together disable the second factor and sign out other devices. Set up a new passkey afterwards. Versions older than 1.6.0 do not enforce this protection.
+
 ## Updates
 
 In the admin panel, open **Updates** and click **Install**.
@@ -165,7 +173,7 @@ flowchart LR
   end
 ```
 
-- **Everything in containers runs read-only**, without extra Linux capabilities and with `no-new-privileges`.
+- **Containers use read-only root filesystems**, without extra Linux capabilities and with `no-new-privileges`.
 - The admin panel can't run shell commands. It asks the small **panel agent**, which only knows a fixed list of actions.
 - **Login lockout** after 3 wrong passwords, a firewall, hardened SSH and automatic security updates.
 - Files are private by default. A share link is only made when you ask for one.
