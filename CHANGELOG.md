@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.7.1 - Clarping looks real · 25 Dec 2026
+
+The sessions in the **Clarping** design now behave like real ones. They ask before some commands, suggest the next prompt and show tips, and only the pane you use has a cursor. Every start looks different. The green bar at the bottom is gone.
+
+<details><summary>Deutsch</summary>
+
+Die Sessions im Design **Clarping** verhalten sich jetzt wie echte. Sie fragen vor manchen Befehlen nach, schlagen den nächsten Prompt vor und zeigen Tipps. Nur das Feld, das du benutzt, hat einen Cursor. Jeder Start sieht anders aus. Der grüne Balken unten ist weg.
+
+</details>
+
 ## 1.7.0 - Clarping · 25 Dec 2026
 
 The laptop screen has a third design: **Clarping**. It shows four Claude Code sessions side by side, as if in tmux. They are made up and only there for videos: nothing is sent to Claude and no command is run. Pick it under **System** or type `/clarping` on the laptop. Ctrl+X brings the previous design back.

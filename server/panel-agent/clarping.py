@@ -5,10 +5,10 @@ Nothing here talks to Claude, runs a command or touches a file: every line on
 screen comes from the scripts at the bottom of this file.
 
 On Windows each pane of a real terminal runs one session:  clarping.py pane 0
-On the home server screen.py shows four of them side by side, like in tmux.
+On the home server screen.py shows four of them side by side.
 
 Keys: type anything and the next prompt appears, Enter sends it, Esc interrupts,
-Shift+Tab changes the mode. Ctrl+Q (Ctrl+X on the laptop) ends it.
+Shift+Tab changes the mode, 1 to 3 or Enter answer a question. Ctrl+Q (Ctrl+X on the laptop) ends it.
 """
 import gzip
 import os
@@ -32,8 +32,8 @@ COLOURS = {
     "kw": ("f92672", 9), "type": ("66d9ef", 12), "fn": ("a6e22e", 14), "str": ("e6db74", 11), "num": ("ae81ff", 13),
     "com": ("75715e", 8), "ink": ("000000", 0),
 }
-GROUNDS = {"bad": ("3d0100", 1), "good": ("022800", 2), "user": ("373737", 3), "bar": ("00aa00", 4), "cursor": ("ffffff", 7)}
-CONSOLE = {0: "0c0c0c", 1: "4a0f12", 2: "0d3a16", 3: "3a3a3a", 4: "00a000", 5: "d77757", 6: "48968c", 7: "e4e4e0",
+GROUNDS = {"bad": ("3d0100", 1), "good": ("022800", 2), "user": ("373737", 3), "cursor": ("ffffff", 7)}
+CONSOLE = {0: "0c0c0c", 1: "4a0f12", 2: "0d3a16", 3: "3a3a3a", 4: "7aa2f7", 5: "d77757", 6: "48968c", 7: "e4e4e0",
            8: "8c8c8c", 9: "ff6b80", 10: "4eba65", 11: "e6c35c", 12: "66d9ef", 13: "b1a4f9", 14: "a6e22e", 15: "ffffff"}
 
 VERBS = """Osmosing Marinating Transfiguring Mulling Roosting Scampering Contemplating Tinkering Envisioning Caramelizing
@@ -44,7 +44,9 @@ Deciphering Perusing Slithering Pouncing Symbioting Garnishing Shimmying Reticul
 Synthesizing Ideating Noodling Cooking Discombobulating Puzzling Quantumizing Composing Catapulting Wrangling Baking
 Architecting Mustering Churning Ruminating Orbiting Transmuting Infusing Nebulizing Flibbertigibbeting Manifesting Levitating
 Crystallizing Cogitating Orchestrating Percolating Ionizing Unraveling Germinating Channeling Forging Simmering""".split()
-PAST = "Baked Brewed Churned Cogitated Cooked Crunched Worked".split()
+PAST = "Baked Brewed Churned Cogitated Cooked Crunched Sautéed Worked".split()
+TIPS = ["Use /config to change your default permission mode (including Plan Mode)", "Use git worktrees to run multiple Claude sessions in parallel.",
+        "Use /color and /rename to tell your sessions apart", "Press Shift+Tab to cycle between permission modes"]
 STAR = "·✢✳✶✻✽✽✻✶✳✢·" if os.name != "nt" else "·✢*✶✻✽✽✻✶*✢·"
 TICK = "✓" if os.name == "nt" else "✔"          # Windows Terminal turns ✔ into an emoji
 MODES = [("⏵⏵ auto mode on", "warn"), ("⏸ manual mode on", "dim"), ("⏵⏵ accept edits on", "accept"), ("⏸ plan mode on", "plan")]
@@ -122,7 +124,7 @@ KEYWORDS = set("""fn let mut pub impl struct enum use mod match if else for whil
 const static func var type interface package import defer go chan select range def class from with as try except raise not and or in is
 None True False true false null nil new function export default extends final private public void this throw throws catch yield lambda
 guard case switch where unsafe ref template typename constexpr auto inline echo then fi do done server location set""".split())
-TOKEN = re.compile(r"""(?P<com>//.*|(?<!\S)\#(?!\[).*|/\*.*?\*/)|(?P<str>"(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'|`[^`]*`)|(?P<num>\b\d[\w.]*)|"""
+TOKEN = re.compile(r"""(?P<com>(?<!:)//.*|(?<!\S)\#(?!\[).*|/\*.*?\*/)|(?P<str>"(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'|`[^`]*`)|(?P<num>\b\d[\w.]*)|"""
                    r"""(?P<fn>[A-Za-z_]\w*(?=!?\())|(?P<word>[A-Za-z_]\w*)|(?P<rest>.)""")
 
 
@@ -221,6 +223,7 @@ class Tool(Block):
     def __init__(self, name, arg):
         super().__init__()
         self.name, self.arg, self.t0, self.body, self.failed, self.running = name, arg, 0.0, [], False, True
+        self.asking = False
 
     def head(self, w, s):
         if self.live and self.running:
@@ -232,6 +235,8 @@ class Tool(Block):
     def draw(self, w, s):
         out = [[]] + self.head(w, s)
         if self.live and self.running:
+            if self.asking:
+                return out + [under(0) + [seg("Waiting for permission…", "dim")]]
             sec = int(s.now - self.t0)
             return out + [under(0) + [seg("Running…" + (f" ({clock(sec)})" if sec >= 3 else ""), "dim")]]
         n = 0
@@ -240,7 +245,10 @@ class Tool(Block):
                 out.append(under(n) + [seg(f"… +{text[1:].strip()} lines (ctrl+o to expand)", "dim")])
             else:
                 c = "bad" if self.failed else "text"
-                out.append(cut(under(n) + [seg(text, c)], w))
+                room = max(10, w - 6)
+                for i in range(0, max(1, len(text)), room):
+                    out.append(under(n) + [seg(text[i:i + room], c)])
+                    n = 1
             n += 1
         return out
 
@@ -290,7 +298,11 @@ class Write(Block):
         out = [[], cut([seg("● ", "ok"), seg("Write", "text", True), seg(f"({self.path})")], w),
                under(0) + [seg("Wrote "), seg(str(self.count), "text", True), seg(" lines to "), seg(self.path.split("/")[-1], "text", True)]]
         for i, p in enumerate(self.preview, 1):
-            out.append(cut([seg(f"      {i:>2} ", "dim")] + highlight(p, ""), w - 1))
+            body, first, room = highlight(p, ""), seg(f"      {i:>2} ", "dim"), max(10, w - 10)
+            text = "".join(t[0] for t in body)
+            out.append([first] + cut(body, room))
+            if len(text) > room:
+                out.append(cut([seg("         "), seg(text[room:], "com" if body[0][1] == "com" else "plain")], w - 1))
         if self.count > len(self.preview):
             out.append([seg(f"     … +{self.count - len(self.preview)} lines (ctrl+o to expand)", "dim")])
         return out
@@ -394,14 +406,26 @@ class Session:
     def __init__(self, number, seed=None):
         self.cwd, self.mode, self.tasks = parse(SCRIPTS[number % len(SCRIPTS)])
         self.rnd = random.Random(number * 7919 + 5 if seed is None else seed)
+        # neighbours get different small jobs, and no two sessions show the same commit
+        self.small, self.turn = parse(SMALL_JOBS.replace("4f1c9ae", f"{self.rnd.randrange(1 << 28):07x}"))[2], number
         self.now = 0.0
         self.blocks, self.todos, self.queue = [Header()], [], []
-        self.input, self.task = "", 0
+        self.input, self.plan = "", []
         self.busy, self.t0, self.tokens, self.verb, self.state = False, 0.0, 0.0, "", ""
+        self.thought, self.tip, self.idle = 0, "", 0.0
+        self.ask, self.pick = None, 0            # an open question: (command, what for, rule), and the marked answer
+        self.focused = False                     # somebody sits in front of this one
         self.keyed = -99.0                       # when somebody last typed
         self.waiting = 0.0
         self.play = self.life(True)
-        self.advance(self.rnd.uniform(45, 95))   # already in the middle of something
+        self.advance(self.rnd.uniform(25, 130))  # already in the middle of something
+
+    def refill(self):
+        """What comes next: the session's own work, then small jobs that fit anywhere."""
+        while len(self.plan) < 4:
+            n = len(self.small)
+            self.plan += self.tasks + [self.small[self.turn % n], self.small[(self.turn + 2) % n]]
+            self.turn += 1
 
     # -- time --
     def advance(self, dt):
@@ -411,33 +435,31 @@ class Session:
             dt_left -= d
             self.now += d
             if self.busy:
-                self.tokens += d * (95 if self.state == "say" else 38 if self.state == "think" else 6)
+                self.tokens += d * (95 if self.state == "say" else 38 if self.state == "think" else 14)
             self.waiting -= d
             while self.waiting <= 0:
                 self.waiting += max(0.01, next(self.play))
 
     def life(self, first):
         r = self.rnd
-        if first:                                # a finished task above, so that the screen is full from the start
-            prompt, steps = self.tasks[-1]
-            self.begin(prompt, r.uniform(40, 200))
-            for _ in self.work(steps):
+        if first:                                # a finished job above, so that the screen is full from the start
+            prompt, steps = self.small[(self.turn + 3) % len(self.small)]
+            self.begin(prompt, r.uniform(20, 90))
+            for _ in self.work(steps, True):
                 pass
             self.finish()
         while True:
-            prompt, steps = self.tasks[self.task]
+            self.refill()
             if not first and not self.queue:
-                pause = r.uniform(2.5, 7)
+                # Nobody types where nobody sits: the session waits with a suggestion until it's picked.
+                pause = r.uniform(12, 34)
                 while pause > 0 and not self.queue:
                     yield 0.1
-                    pause = pause - 0.1 if self.now - self.keyed > 5 else 1.0
-                while len(self.input) < len(prompt) and not self.queue:   # typed at a human pace
-                    if self.now - self.keyed < 5:
-                        yield 0.1
-                        continue
-                    self.input = prompt[:len(self.input) + 1]
-                    yield r.choice((0.03, 0.05, 0.06, 0.09, 0.05, 0.22 if self.input[-1] == " " else 0.07))
-                yield 0.6
+                    pause = pause - 0.1 if self.now - self.keyed > 12 else max(pause, 6)
+                if not self.queue:
+                    self.input = self.plan[0][0]
+                    yield 0.7
+            prompt, steps = self.plan.pop(0)
             if self.queue:
                 self.queue.pop(0)
             else:
@@ -446,27 +468,32 @@ class Session:
             first = False
             yield from self.work(steps)
             self.finish()
-            self.task = (self.task + 1) % len(self.tasks)
 
     def begin(self, prompt, head_start):
         self.blocks.append(User(prompt))
         self.busy, self.t0, self.verb = True, self.now - head_start, self.rnd.choice(VERBS)
-        self.tokens, self.todos, self.state = head_start * 31, [], "think"
+        self.tokens, self.todos, self.state, self.thought = head_start * 31, [], "", 0
+        self.tip = self.rnd.choice(TIPS) if self.rnd.random() < 0.6 else ""
 
     def finish(self):
         self.blocks.append(Note(seg("✻ ", "dim"), seg(f"{self.rnd.choice(PAST)} for {clock(self.now - self.t0)}", "dim")))
-        self.busy, self.todos = False, []
+        self.busy, self.todos, self.idle = False, [], self.now
         del self.blocks[:-60]
 
     def add(self, block):
         self.blocks.append(block)
         return block
 
-    def work(self, steps):
+    def work(self, steps, quick=False):
         r = self.rnd
         yield r.uniform(2, 4)
-        for st in steps:
+        ahead = r.randint(len(steps) // 2, len(steps)) if r.random() < 0.6 else -1     # the next prompt is often sent early
+        tool = None
+        for n, st in enumerate(steps):
             k = st[0]
+            if n == ahead and not quick and not self.focused and not self.queue and not self.input:
+                self.refill()
+                self.queue.append(self.plan[0][0])
             if k == ".":
                 self.state = "say"
                 b = self.add(Say(st[1]))
@@ -476,7 +503,9 @@ class Session:
                 b.close()
             elif k == "~":
                 self.state = "think"
-                yield float(st[1]) * r.uniform(0.8, 1.3)
+                sec = float(st[1]) * r.uniform(0.8, 1.3)
+                yield sec
+                self.state, self.thought = "", max(1, round(sec))
                 self.verb = r.choice(VERBS)
                 continue
             elif k == "r":
@@ -489,9 +518,20 @@ class Session:
                     b.done = min(1, t / dur)
                     yield 0.2
                 b.close()
+            elif k == "p":
+                rule, _, why = st[1].partition(" | ")
+                tool = self.add(Tool("Bash", steps[n + 1][2]))
+                if not quick:
+                    tool.asking, self.ask, self.pick = True, (steps[n + 1][2], why, rule), 0
+                    left = r.uniform(9, 24)
+                    while left > 0 and self.ask:
+                        yield 0.1
+                        left -= 0.1 if self.now - self.keyed > 8 else 0
+                    tool.asking, self.ask = False, None
+                continue
             elif k in "$!":
                 self.state = "tool"
-                b = self.add(Tool("Bash", st[2]))
+                b, tool = tool or self.add(Tool("Bash", st[2])), None
                 b.t0 = self.now
                 yield st[1] * r.uniform(0.85, 1.2)
                 b.body, b.failed, b.running = st[3], k == "!", False
@@ -534,36 +574,38 @@ class Session:
                     self.tokens += 30
                     yield 0.25
                 b.close()
-            self.state = "think"
+            self.state = ""
             yield r.uniform(0.7, 2.4)
 
     # -- keys: whatever is typed, the next prompt comes out --
     def next_prompt(self):
-        i = self.task + (1 if self.busy else 0) + len(self.queue)
-        return self.tasks[i % len(self.tasks)][0]
+        self.refill()
+        return self.plan[0][0]
 
-    def key(self, name):
+    def key(self, name, ch=""):
         self.keyed = self.now
-        if name == "enter":
+        if self.ask:
+            if name in ("up", "down"):
+                self.pick = (self.pick + (1 if name == "down" else 2)) % 3
+            elif name == "esc" or ch == "3" or name == "enter" and self.pick == 2:
+                self.ask = None
+                self.stop()
+            elif name == "enter" or ch in ("1", "2"):
+                self.ask = None
+        elif name == "enter":
             if self.input and not self.queue:
                 self.queue.append(self.next_prompt())
                 self.input = ""
         elif name == "back":
             self.input = self.input[:-1]
+        elif name == "tab":
+            if self.suggests():
+                self.input = self.next_prompt()
         elif name == "mode":
             self.mode = (self.mode + 1) % len(MODES)
         elif name == "esc":
             if self.busy:
-                for b in self.blocks:
-                    if b.live:
-                        if isinstance(b, Say):
-                            b.text = b.text[:int(b.shown)]
-                        b.running = False
-                        b.close()
-                self.blocks.append(Interrupted())
-                self.busy, self.todos = False, []
-                self.task = (self.task + 1) % len(self.tasks)
-                self.play, self.waiting = self.life(False), 0.0
+                self.stop()
             else:
                 self.input = ""
         elif name == "char" and not self.queue:
@@ -571,6 +613,20 @@ class Session:
             if not p.startswith(self.input):
                 self.input = ""
             self.input = p[:len(self.input) + self.rnd.randint(1, 3)]
+
+    def stop(self):
+        for b in self.blocks:
+            if b.live:
+                if isinstance(b, Say):
+                    b.text = b.text[:int(b.shown)]
+                b.running = False
+                b.close()
+        self.blocks.append(Interrupted())
+        self.busy, self.todos, self.idle = False, [], self.now + 999      # no suggestion after an interruption
+        self.play, self.waiting = self.life(False), 0.0
+
+    def suggests(self):
+        return not self.busy and not self.input and not self.queue and self.now - self.idle > 1.6
 
     # -- picture --
     def frame(self, w, h):
@@ -580,15 +636,24 @@ class Session:
             if len(body) > h:
                 break
         low = []
+        if self.ask:
+            low = self.question(w)
+            room = max(0, h - len(low))
+            out = (body[-room:] if room else []) + low
+            return [cut(r, w) for r in (out + [[]] * (h - len(out)))[-h:]]
         if self.busy:
             low += [[]] + self.spinner(w)
         for q in self.queue[:1]:
             low += [[]] + wrap([seg(q, "dim")], w - 1, [seg("❯ ", "dim")], [seg("  ")])
         low.append([])
         low.append([seg("─" * w, "line")])
-        cursor = seg(" ", "text", False, "cursor")
-        rows = wrap([seg(self.input)] if self.input else [], w - 2, [seg("❯ ")], [seg("  ")])
-        rows[-1] = rows[-1] + ([seg(" ")] if self.input.endswith(" ") and rows[-1][-1][0].strip() else []) + [cursor]
+        cursor = seg(" ", "text", False, "cursor" if self.focused else "")
+        if self.suggests():
+            t = self.next_prompt()
+            rows = wrap([seg(t[0], "dim", False, "cursor" if self.focused else ""), seg(t[1:], "dim")], w - 2, [seg("❯ ")], [seg("  ")])
+        else:
+            rows = wrap([seg(self.input)] if self.input else [], w - 2, [seg("❯ ")], [seg("  ")])
+            rows[-1] = rows[-1] + ([seg(" ")] if self.input.endswith(" ") and rows[-1][-1][0].strip() else []) + [cursor]
         low += rows
         low.append([seg("─" * w, "line")])
         name, colour = MODES[self.mode]
@@ -601,6 +666,15 @@ class Session:
         out = out + low
         return [cut(r, w) for r in (out + [[]] * (h - len(out)))[-h:]]
 
+    def question(self, w):
+        cmd, why, rule = self.ask
+        out = [[], [seg("─" * w, "code")], [seg(" Bash command", "code", True)], []]
+        out += wrap([seg(cmd)], w - 2, [seg("   ")], [seg("   ")]) + [[seg("   " + why, "dim")], [], [seg(" Do you want to proceed?")]]
+        for i, t in enumerate(("Yes", f"Yes, and don’t ask again for: {rule}", "No")):
+            on = i == self.pick
+            out.append([seg(" ❯ " if on else "   ", "code"), seg(f"{i + 1}. ", "dim"), seg(t, "code" if on else "text")])
+        return out + [[], [seg(" Esc to cancel · Tab to amend", "dim")]]
+
     def spinner(self, w):
         star = STAR[int(self.now * 8) % len(STAR)]
         word = self.verb + "…"
@@ -609,9 +683,15 @@ class Session:
         info = [clock(self.now - self.t0), f"↓ {count(self.tokens)} tokens"]
         if self.state == "think":
             info.append("thinking")
+        elif self.thought:
+            info.append(f"thought for {self.thought}s")
+        while len(info) > 1 and len(word) + len(" · ".join(info)) + 5 > w:      # what doesn't fit is left out
+            info.pop()
         line = [seg(star + " ", "claude"), seg(word[:a], "claude"), seg(word[a:b], "shimmer"), seg(word[b:], "claude"),
                 seg(" (" + " · ".join(info) + ")", "dim")]
         out = [cut(line, w)]
+        if self.tip and not self.todos:
+            out += wrap([seg("Tip: " + self.tip, "dim")], w - 1, [seg("  ⎿  ", "dim")], [seg("     ")])
         for i, (text, st) in enumerate(self.todos):
             mark = [seg("◻ ", "text"), seg("◼ ", "claude"), seg(TICK + " ", "ok")][st]
             out.append(cut([seg("  ⎿  " if not i else "     ", "dim"), mark, seg(text, "dim" if st == 2 else "text", st == 1)], w))
@@ -643,44 +723,66 @@ def ansi(line):
 STOP = Path(__file__).resolve().parent / ".stop"
 
 
-def windows_keys():
-    import msvcrt
-    while msvcrt.kbhit():
-        ch = msvcrt.getwch()
-        if ch in "\x00\xe0":
-            if msvcrt.getwch() == "\x0f":
-                yield "mode"
-        else:
-            yield {"\t": "mode", "\r": "enter", "\n": "enter", "\x08": "back", "\x1b": "esc", "\x11": "quit"}.get(ch, "char" if ch >= " " else "")
+def windows_keys(handle):
+    """Key presses, and whether this pane is the one somebody is typing in."""
+    import ctypes
+    k = ctypes.windll.kernel32
+    n, record = ctypes.c_ulong(), ctypes.create_string_buffer(20)
+    while k.GetNumberOfConsoleInputEvents(handle, ctypes.byref(n)) and n.value:
+        if not k.ReadConsoleInputW(handle, record, 1, ctypes.byref(n)) or not n.value:
+            return
+        kind = struct.unpack_from("<H", record.raw)[0]
+        if kind == 0x10:                          # focus came or went
+            yield ("focus" if struct.unpack_from("<i", record.raw, 4)[0] else "blur"), ""
+        elif kind == 1:
+            down, _, vk, _, char, state = struct.unpack("<iHHHHI", record.raw[4:20])
+            ch = chr(char)
+            if not down:
+                continue
+            if vk == 9:
+                yield ("mode" if state & 0x10 else "tab"), ""
+            elif vk in (0x26, 0x28, 0x27):
+                yield {0x26: "up", 0x28: "down", 0x27: "tab"}[vk], ""
+            elif ch in "\r\n\x08\x1b\x11":
+                yield {"\r": "enter", "\n": "enter", "\x08": "back", "\x1b": "esc", "\x11": "quit"}[ch], ""
+            elif ch >= " ":
+                yield "char", ch
 
 
 def pane(number):
     import ctypes
     k = ctypes.windll.kernel32
+    k.GetStdHandle.restype = ctypes.c_void_p
     k.SetConsoleOutputCP(65001)
-    h = k.GetStdHandle(-10)
-    k.SetConsoleMode(h, 0)                        # keys one by one, Ctrl+C is just a key
-    k.SetConsoleMode(k.GetStdHandle(-11), 7)      # escape sequences
+    h = ctypes.c_void_p(k.GetStdHandle(-10))
+    k.SetConsoleMode(h, 0x80)                     # keys one by one, Ctrl+C is just a key
+    k.SetConsoleMode(ctypes.c_void_p(k.GetStdHandle(-11)), 7)      # escape sequences
     out = open(1, "w", encoding="utf-8", newline="", buffering=1 << 16, closefd=False)
     born = time.time()
-    s, shown, size, last = Session(number), [], None, time.monotonic()
-    out.write("\033[?1049h\033[?25l\033[2J")
+    s, shown, size, last = Session(number, random.randrange(1 << 30)), [], None, time.monotonic()
+    sizes = STOP.with_name(".panes")              # start.py checks there that all panes are the same size
+    out.write("\033[?1049h\033[?1004h\033[?25l\033[2J")
     try:
         while True:
             t = time.monotonic()
             s.advance(min(0.5, t - last))
             last = t
-            for key in windows_keys():
+            for key, ch in windows_keys(h):
                 if key == "quit":
                     STOP.write_text("stop")
-                elif key:
-                    s.key(key)
+                elif key in ("focus", "blur"):
+                    s.focused = key == "focus"
+                else:
+                    s.focused = True
+                    s.key(key, ch)
             if STOP.exists() and STOP.stat().st_mtime > born:
                 break
             dim = os.get_terminal_size()
             if dim != size:
                 size, shown = dim, []
                 out.write("\033[2J")
+                if sizes.is_dir():
+                    (sizes / str(number)).write_text(f"{dim.columns} {dim.lines}")
             rows = [ansi(r) for r in s.frame(dim.columns, dim.lines)]
             buf = "".join(f"\033[{i + 1};1H{r}" for i, r in enumerate(rows) if i >= len(shown) or shown[i] != r)
             shown = rows
@@ -689,7 +791,7 @@ def pane(number):
                 out.flush()
             time.sleep(0.07)
     finally:
-        out.write("\033[0m\033[?25h\033[?1049l")
+        out.write("\033[?1004l\033[0m\033[?25h\033[?1049l")
         out.flush()
 
 
@@ -836,14 +938,15 @@ def console_font(on):
 
 
 class Wall:
-    """Four sessions in one picture, the way tmux draws them."""
+    """Four sessions in one picture."""
 
-    def __init__(self, first=12, host="homeserver"):
-        self.panes = [Session(first + i) for i in range(4)]
-        self.active, self.host, self.esc = 0, host, ""
+    def __init__(self, first=12, seed=None):
+        self.panes = [Session(first + i, None if seed is None else seed + i) for i in range(4)]
+        self.active = 0
 
     def advance(self, dt):
-        for p in self.panes:
+        for i, p in enumerate(self.panes):
+            p.focused = i == self.active
             p.advance(dt)
 
     def feed(self, data):
@@ -852,7 +955,9 @@ class Wall:
             p = self.panes[self.active]
             if part in ("\x18", "\x11"):
                 return False
-            if part == "\t":
+            if p.ask and part in ("\x1b[A", "\x1b[B"):
+                p.key("up" if part == "\x1b[A" else "down")
+            elif part == "\t":
                 self.active = (self.active + 1) % 4
             elif part in ("\x1b[A", "\x1b[B"):
                 self.active ^= 2
@@ -861,22 +966,17 @@ class Wall:
             elif part in ("\x1b[Z", "\r", "\n", "\x7f", "\x08", "\x1b"):
                 p.key({"\x1b[Z": "mode", "\r": "enter", "\n": "enter", "\x1b": "esc"}.get(part, "back"))
             elif len(part) == 1 and part >= " ":
-                p.key("char")
+                p.key("char", part)
         return True
 
     def frame(self, w, h):
-        lw, th = (w - 1) // 2, (h - 2) // 2
-        rw, bh = w - 1 - lw, h - 2 - th
+        lw, th = (w - 1) // 2, (h - 1) // 2
+        rw, bh = w - 1 - lw, h - 1 - th
         a, b, c, d = (p.frame(*size) for p, size in zip(self.panes, ((lw, th), (rw, th), (lw, bh), (rw, bh))))
-        top, left = self.active < 2, self.active % 2 == 0
-        side = lambda on: [seg("│", "ok" if on else "text")]
-        rows = [pad(x, lw) + side(top) + pad(y, rw) for x, y in zip(a, b)]
-        rows.append([seg("─" * lw, "ok" if left else "text"), seg("┼", "ok"), seg("─" * rw, "ok" if not left else "text")])
-        rows += [pad(x, lw) + side(not top) + pad(y, rw) for x, y in zip(c, d)]
-        name = "[main] 0:claude*  1:htop-  2:logs"
-        right = f'"{self.host}" ' + time.strftime("%H:%M %d-%b-%y")
-        bar = name + " " * max(1, w - len(name) - len(right)) + right
-        return rows + [[seg(bar[:w], "ink", False, "bar")]]
+        side = [seg("│", "faint")]
+        rows = [pad(x, lw) + side + pad(y, rw) for x, y in zip(a, b)]
+        rows.append([seg("─" * lw + "┼" + "─" * rw, "faint")])
+        return rows + [pad(x, lw) + side + pad(y, rw) for x, y in zip(c, d)]
 
 
 def console(line, signs=True):
@@ -893,11 +993,10 @@ def show(out, fd, wanted):
     """Runs on the laptop until wanted() says no or Ctrl+X is pressed (then it returns False)."""
     import select
     import shutil
-    import socket
     signs = console_font(True)
     try:
         out.write("".join(f"\033]P{n:x}{c}" for n, c in CONSOLE.items()) + "\033[0m\033[?25l\033[2J")
-        wall, shown, size = Wall(host=socket.gethostname()), [], None
+        wall, shown, size = Wall(seed=random.randrange(1 << 30)), [], None
         last, look = time.monotonic(), 0.0
         while True:
             t = time.monotonic()
@@ -935,6 +1034,7 @@ def show(out, fd, wanted):
 # . answer    ~ thinks for n seconds    r files patterns : shown while reading    ? web search
 # $ seconds command, ! the same but it fails, then | output (| +12 = "… +12 lines")
 # e file line, then the diff    w file lines, then | preview    t todo; todo    x next todo
+# p rule | what for: asks before the $ line below it
 # a seconds agent=tool uses,k tokens,doing,doing|agent=…
 
 SCRIPTS = [
@@ -1070,6 +1170,7 @@ w prisma/migrations/0043_passkeys/migration.sql 24
 |   "userId"    TEXT NOT NULL REFERENCES "User"("id"),
 |   "publicKey" BYTEA NOT NULL,
 |   "counter"   BIGINT NOT NULL DEFAULT 0
+p pnpm prisma * | Create the passkey table in the dev database
 $ 5 pnpm prisma migrate dev
 | Applying migration `0043_passkeys`
 | Your database is now in sync with your schema.
@@ -1266,6 +1367,7 @@ e server/bio/nginx.conf 118
 $ 4 nginx -t -c server/bio/nginx.conf
 | nginx: configuration file test is successful
 x
+p node tests/* | Load test with 500 clients
 $ 15 node tests/live-load.mjs --clients 500 --restart-at 5s
 | 500 clients connected
 | panel restarted, 500 of 500 back after 1.9 s
@@ -1504,6 +1606,7 @@ w Widgets/StreakWidget.swift 91
 |             StreakView(entry: $0)
 x
 x
+p xcodebuild test * | Run the widget and merge tests
 $ 23 xcodebuild test -scheme Habits -destination 'name=iPhone 17'
 | Test Suite 'MergeTests' passed (0.214 seconds)
 | Test Suite 'WidgetSnapshots' passed (3.802 seconds)
@@ -1585,6 +1688,7 @@ $ 16 python -m tests.voice_load --guilds 25 --seconds 15
 x
 . 25 servers at once without one late packet, at **11% CPU**. Before, 4 servers needed 70%.
 > restart it when nobody is listening
+p systemctl restart * | Restart the music bot
 $ 6 systemctl restart discord-bot@music && systemctl is-active discord-bot@music
 | active
 . Restarted while all channels were empty. The queue was saved and is back.
@@ -1666,6 +1770,51 @@ $ 9 systemctl restart minecraft && ./wait-online.sh
 . The new version is live and the server was back after 6 seconds.
 """,
 ]
+
+
+# short prompts that fit into every session, in between
+SMALL_JOBS = r"""
+@ ~ | 0
+> commit that
+$ 1 git status --short && git diff --stat | tail -1
+|  M 4 files, ?? 1 file
+|  5 files changed, 187 insertions(+), 42 deletions(-)
+$ 2 git add -A && git commit -q -F .git/MSG && git log --oneline -1
+| 4f1c9ae Make it fast, and prove it with a test
+. Committed as `4f1c9ae`. The tree is clean.
+> any edge cases we missed?
+~ 7
+r 4 3
+. I went through it once more and found two:\n- an empty input took the slow path, that's covered by a test now\n- a cancelled request could leave a temporary file behind, so I moved the cleanup into a guard
+> clean up what you left behind
+r 6 5
+~ 3
+$ 2 git clean -nd
+| Would remove tmp/profile.json
+| Would remove tmp/before.txt
+. Only two temporary files from measuring were left. I removed both, along with one import that nothing used anymore.
+> add a changelog entry
+r 1 0
+e CHANGELOG.md 7
+ ## Unreleased
+ 
++- Much faster in the hot path, with a benchmark to keep it that way
++- Fixed a rare failure when two things happen at the same time
+ - Clearer error messages
+. Added two lines under **Unreleased**, in the style of the entries above.
+> push it and open a pr
+$ 4 git push -u origin HEAD
+| branch set up to track 'origin/faster'
+$ 5 gh pr create --fill
+| Creating pull request for faster into main
+. The pull request is open and the checks are running. I'll look at the result as soon as they're done.
+> did ci pass?
+$ 11 gh pr checks --watch
+| lint      pass  41s
+| test      pass  2m18s
+| build     pass  3m02s
+. All three checks are green.
+"""
 
 
 if __name__ == "__main__":

@@ -45,6 +45,8 @@ class Clarping(unittest.TestCase):
 
     def test_keys(self):
         wall = c.Wall()
+        while any(p.ask for p in wall.panes):
+            wall.advance(1)
         self.assertTrue(wall.feed("\t\x1b[Bxyz"))
         self.assertEqual(wall.active, 3)
         p = wall.panes[3]
@@ -57,6 +59,36 @@ class Clarping(unittest.TestCase):
         wall.feed("\x1b")
         self.assertFalse(p.busy)
         self.assertFalse(wall.feed("\x18"))
+
+    def test_question(self):
+        for answer, goes_on in (("\r", True), ("2", True), ("3", False), ("\x1b[B\x1b[B\r", False), ("\x1b", False)):
+            wall = c.Wall(12)
+            p = wall.panes[0]
+            p.__init__(2)                       # a session that asks before it runs something
+            for _ in range(4000):
+                if p.ask:
+                    break
+                wall.advance(0.1)
+            self.assertTrue(p.ask)
+            self.assertIn("Do you want to proceed?", "".join(t[0] for r in p.frame(79, 26) for t in r))
+            wall.feed(answer)
+            self.assertIsNone(p.ask)
+            self.assertEqual(p.busy, goes_on)
+            wall.advance(3)
+
+    def test_neighbours_differ(self):
+        for first, n in ((0, 6), (6, 6), (12, 4)):
+            plans = [[t[0] for t in c.Session(first + i).plan] for i in range(n)]
+            for k in (2, 3):
+                self.assertEqual(len({c.Session(first + i).small[(first + i + 2 * (k - 2)) % 6][0] for i in range(n)}), n)
+            self.assertTrue(all(plans))
+
+    def test_only_the_pane_in_use_has_a_cursor(self):
+        wall = c.Wall()
+        wall.advance(1)
+        for i, p in enumerate(wall.panes):
+            if not p.ask:
+                self.assertEqual(any(t[3] == "cursor" for r in p.frame(79, 26) for t in r), i == 0)
 
     def test_font(self):
         with tempfile.TemporaryDirectory() as d:
