@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.7.2 - Clarping runs on its own · 25 Dec 2026
+
+The sessions in the **Clarping** design now send their prompts and answer questions by themselves, so nobody has to type. They also use tokens much faster. On the laptop only Ctrl+X still does something: it brings the previous design back.
+
+<details><summary>Deutsch</summary>
+
+Die Sessions im Design **Clarping** schicken ihre Prompts jetzt selbst ab und beantworten Rückfragen allein, niemand muss tippen. Außerdem verbrauchen sie viel schneller Tokens. Am Laptop reagiert nur noch Strg+X: Es holt das vorherige Design zurück.
+
+</details>
+
 ## 1.7.1 - Clarping looks real · 25 Dec 2026
 
 The sessions in the **Clarping** design now behave like real ones. They ask before some commands, suggest the next prompt and show tips, and only the pane you use has a cursor. Every start looks different. The green bar at the bottom is gone.

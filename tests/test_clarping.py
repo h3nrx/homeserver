@@ -1,4 +1,4 @@
-"""The made-up sessions on the laptop screen: layout, keys and the patched console font."""
+"""The made-up sessions on the laptop screen: layout, running on their own and the patched console font."""
 import gzip
 import struct
 import sys
@@ -43,38 +43,23 @@ class Clarping(unittest.TestCase):
             self.assertEqual(len(f), h)
             self.assertTrue(all(c.width(r) == w for r in f))
 
-    def test_keys(self):
-        wall = c.Wall()
-        while any(p.ask for p in wall.panes):
-            wall.advance(1)
-        self.assertTrue(wall.feed("\t\x1b[Bxyz"))
-        self.assertEqual(wall.active, 3)
-        p = wall.panes[3]
-        self.assertTrue(p.next_prompt().startswith(p.input) and p.input)
-        for _ in range(200):
-            wall.feed("x")
-        self.assertEqual(p.input, p.next_prompt())
-        wall.feed("\r")
-        self.assertEqual(p.input, "")
-        wall.feed("\x1b")
-        self.assertFalse(p.busy)
-        self.assertFalse(wall.feed("\x18"))
+    def test_runs_without_anybody(self):
+        for n in range(len(c.SCRIPTS)):
+            s, prompts, asked, last = c.Session(n), 0, 0, None
+            for _ in range(6000):                       # ten minutes
+                s.advance(0.1)
+                b = [x for x in s.blocks if isinstance(x, c.User)]
+                prompts += b[-1] is not last
+                last = b[-1]
+                asked = asked + 1 if s.ask else 0
+                self.assertLess(asked, 120)             # a question is answered on its own
+            self.assertGreater(prompts, 4)
 
     def test_question(self):
-        for answer, goes_on in (("\r", True), ("2", True), ("3", False), ("\x1b[B\x1b[B\r", False), ("\x1b", False)):
-            wall = c.Wall(12)
-            p = wall.panes[0]
-            p.__init__(2)                       # a session that asks before it runs something
-            for _ in range(4000):
-                if p.ask:
-                    break
-                wall.advance(0.1)
-            self.assertTrue(p.ask)
-            self.assertIn("Do you want to proceed?", "".join(t[0] for r in p.frame(79, 26) for t in r))
-            wall.feed(answer)
-            self.assertIsNone(p.ask)
-            self.assertEqual(p.busy, goes_on)
-            wall.advance(3)
+        s = c.Session(2)
+        while not s.ask:
+            s.advance(0.1)
+        self.assertIn("Do you want to proceed?", "".join(t[0] for r in s.frame(79, 26) for t in r))
 
     def test_neighbours_differ(self):
         for first, n in ((0, 6), (6, 6), (12, 4)):
