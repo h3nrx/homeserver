@@ -10,7 +10,7 @@ Wähle unter **Design** ein festes Hintergrundbild oder **Automatisch**, damit j
 
 - CPU, Arbeitsspeicher, Speicher, Netzwerk und Temperatur live
 - Ubuntu-Updates, Neustart und Ausschalten per Klick
-- Statusanzeige auf dem Laptop-Bildschirm, mit Befehlen
+- Statusanzeige auf dem Laptop-Bildschirm, mit Befehlen und drei Designs
 - WLAN verbinden oder auf nur LAN umschalten, direkt am Laptop (`/wlan`)
 - Gesperrte Logins auf einen Blick
 

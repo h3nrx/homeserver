@@ -30,6 +30,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+import clarping
+
 BRAND = "__BRAND__"
 ZONE = "__TIMEZONE__"                 # the server's time zone; Europe/Berlin until the updater has filled it in
 os.environ["TZ"] = "Europe/Berlin" if ZONE.startswith("__") else ZONE
@@ -40,8 +42,8 @@ STATS = Path("/var/lib/panel/stats.json")
 SYS = Path("/var/lib/panel/sysupdate.json")
 PREFS = Path("__HOME__/files/.panel/prefs.json")   # the language picked in the admin
 UBUNTU = Path("/var/lib/update-notifier/updates-available")
-DESIGN = Path("/var/lib/homeserver-screen/design")   # "numbers" or "name"; the admin writes it too
-DESIGNS = ("numbers", "name")
+DESIGN = Path("/var/lib/homeserver-screen/design")   # "numbers", "name" or "clarping"; the admin writes it too
+DESIGNS = ("numbers", "name", "clarping")   # clarping: four made-up Claude Code sessions, see clarping.py
 RAIN_FILE = Path("/var/lib/homeserver-screen/rain")  # "off" stops the rain; it's on unless switched off
 
 # The Linux console has 16 colours that can be redefined: near-black, one soft
@@ -190,6 +192,16 @@ def design() -> str:
     except OSError:
         d = ""
     return d if d in DESIGNS else "numbers"
+
+
+def set_design(name: str) -> bool:
+    try:
+        tmp = DESIGN.with_name(".design-screen.tmp")
+        tmp.write_text(name + "\n")
+        tmp.replace(DESIGN)
+        return True
+    except OSError:
+        return False
 
 
 def rain_on() -> bool:
@@ -463,6 +475,7 @@ LANG_CMDS = {
            ("/wlan", "wifi", "WLANs in der Nähe zeigen und verbinden"),
            ("/matrix an", "rain_on", "lila Matrix-Regen im Hintergrund"),
            ("/matrix aus", "rain_off", "Matrix-Regen ausschalten"),
+           ("/clarping", "clarping", "4 Claude-Code-Sessions zeigen, Strg+X beendet"),
            ("/bildschirm aus", "screen_off", "Bildschirm dunkel, eine Taste weckt ihn"),
            ("/neustart", "reboot", "den Laptop neu starten"),
            ("/ausschalten", "poweroff", "den Laptop ausschalten")],
@@ -475,6 +488,7 @@ LANG_CMDS = {
            ("/wifi", "wifi", "show Wi-Fi networks nearby and connect"),
            ("/matrix on", "rain_on", "purple Matrix rain in the background"),
            ("/matrix off", "rain_off", "switch the Matrix rain off"),
+           ("/clarping", "clarping", "show 4 Claude Code sessions, Ctrl+X ends it"),
            ("/screen off", "screen_off", "screen dark, any key wakes it"),
            ("/reboot", "reboot", "restart the laptop"),
            ("/shutdown", "poweroff", "shut the laptop down")],
@@ -889,6 +903,9 @@ class Prompt:
                     self.wifi_now, self.wifi_sel = data.get("now") or {}, 0
                     self.wifi = list(data.get("networks") or []) + ([{"action": "off"}] if data.get("lan") else [])
             threading.Thread(target=job, daemon=True).start()
+        elif key == "clarping":
+            if not set_design("clarping"):
+                self.say(say["failed"], BAD)
         elif key == "screen_off":
             self.dark = True
         elif key in ("reboot", "poweroff"):
@@ -1023,7 +1040,20 @@ def main() -> None:
     rain, raining, drip = Rain(), rain_on(), 0.0
     cat = Cat()
     prompt = Prompt(cat)
+    before = look if look != "clarping" else "numbers"
     while True:
+        if design() == "clarping":      # draws on its own, with its own font, until another design is picked
+            stay = False
+            try:
+                stay = clarping.show(out, fd, lambda: design() == "clarping")
+            except Exception as e:
+                print(f"clarping: {e!r}", file=sys.stderr)
+            if not stay and not set_design(before):
+                time.sleep(2)           # can't be switched back: don't spin
+            out.write(SET_PALETTE + "\033[0m\033[?25l\033[2J")
+            last = None
+            continue
+        before = design()
         cols, lines = shutil.get_terminal_size((120, 33))
         if prompt.dark != dark:         # /screen off: nothing is drawn until a key is pressed
             dark = prompt.dark

@@ -728,7 +728,7 @@ def sys_install(_p=None) -> dict:
 # ---- status screen on the laptop's own display (tty1) ----
 SCREEN_UNIT = "homeserver-screen.service"
 SCREEN_DESIGN = Path("/var/lib/homeserver-screen/design")   # read by screen.py, also set there with /design
-SCREEN_DESIGNS = ("numbers", "name")
+SCREEN_DESIGNS = ("numbers", "name", "clarping")
 
 
 def screen_get(_p=None) -> dict:

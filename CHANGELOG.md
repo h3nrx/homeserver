@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.7.0 - Clarping · 25 Dec 2026
+
+The laptop screen has a third design: **Clarping**. It shows four Claude Code sessions side by side, as if in tmux. They are made up and only there for videos: nothing is sent to Claude and no command is run. Pick it under **System** or type `/clarping` on the laptop. Ctrl+X brings the previous design back.
+
+<details><summary>Deutsch</summary>
+
+Der Laptop-Bildschirm hat ein drittes Design: **Clarping**. Es zeigt vier Claude-Code-Sessions nebeneinander, wie in tmux. Sie sind erfunden und nur für Videos gedacht: Es wird nichts an Claude geschickt und kein Befehl ausgeführt. Du wählst es unter **System** oder tippst am Laptop `/clarping`. Strg+X holt das vorherige Design zurück.
+
+</details>
+
 ## 1.6.0 - Admin security · 17 Dec 2026
 
 Change the admin password under **Security** and optionally require a passkey alongside it. Save the single-use recovery code before pairing. Password changes from the panel or the terminal revoke existing sessions without restarting the server. Existing passwords remain valid after the update.

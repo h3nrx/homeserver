@@ -264,7 +264,7 @@ echo "$NEWVER" > "$ETC/VERSION"
 status ok
 echo "    Done: ${FROM:-?} -> $NEWVER"
 rm -rf "$WORK"
-if need '^(panel-agent/screen\.py|systemd/homeserver-screen\.service)$' && systemctl is-active --quiet homeserver-screen; then
+if need '^(panel-agent/(screen|clarping)\.py|systemd/homeserver-screen\.service)$' && systemctl is-active --quiet homeserver-screen; then
   systemctl restart homeserver-screen || true
 fi
 # The agent goes last: it may be the one that started us.

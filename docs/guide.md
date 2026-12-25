@@ -10,7 +10,7 @@ Under **Design**, pick a fixed background or choose **Automatic** for a differen
 
 - Live CPU, memory, disk, network and temperature
 - Ubuntu updates, restart and shut down with one click
-- Status screen on the laptop's own display, with commands
+- Status screen on the laptop's own display, with commands and three designs
 - Join a Wi-Fi network or switch to LAN only, right at the laptop (`/wlan`)
 - Blocked logins at a glance
 
