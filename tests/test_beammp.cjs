@@ -59,7 +59,7 @@ test("BeamMP settings, mods and console through the panel API", async t => {
   assert.equal(saved.status, 200);
   assert.ok(!JSON.stringify(saved.data).includes(key), "the key never goes back to the browser");
   const toml = fs.readFileSync(at("beam/ServerConfig.toml"), "utf8");
-  for (const line of [`AuthKey = "${key}"`, 'Name = "Ä \\"quoted\\" \\\\ name"', 'Map = "/levels/utah/info.json"', "MaxPlayers = 12", "Private = true"]) {
+  for (const line of [`AuthKey = "${key}"`, 'Name = "Ä \\"quoted\\" \\\\ name"', 'Map = "/levels/utah/info.json"', "MaxPlayers = 12", 'IP = "::"', "Private = true"]) {
     assert.ok(toml.split("\n").includes(line), line);
   }
   await call("beammp/settings", { key: "", name: "Other" });

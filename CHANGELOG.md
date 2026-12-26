@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.8.1 - BeamMP lets players in · 26 Dec 2026
+
+Players can join the **BeamMP server** now. In 1.8.0 it closed every connection right away. After the update, restart the BeamMP server once in the panel.
+
+<details><summary>Deutsch</summary>
+
+Spieler können dem **BeamMP-Server** jetzt beitreten. In 1.8.0 hat er jede Verbindung sofort getrennt. Starte den BeamMP-Server nach dem Update einmal im Panel neu.
+
+</details>
+
 ## 1.8.0 - Game Servers & BeamMP · 26 Dec 2026
 
 The new **Game Servers** panel holds all game servers in one place: Minecraft moved there, and a **BeamMP server** for BeamNG.drive is new. Start and stop it, see who is playing, kick players, use the console, upload mods and change the map, name and player limit. It needs a free BeamMP key, see the [guide](https://github.com/h3nrx/homeserver/blob/main/docs/guide.md#beammp-server).

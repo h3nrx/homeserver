@@ -79,7 +79,8 @@ function toml(s) {
     ...Object.entries({
       AuthKey: s.key, Name: s.name, Description: s.description, Map: `/levels/${s.map}/info.json`,
       MaxPlayers: s.players, MaxCars: s.cars, Private: !s.listed, AllowGuests: s.guests,
-      IP: "0.0.0.0", Port: PORT, Tags: "Freeroam", ResourceFolder: "Resources",
+      // "::" also takes IPv4. With "0.0.0.0" BeamMP 3.9.3 drops every player ("bad address cast").
+      IP: "::", Port: PORT, Tags: "Freeroam", ResourceFolder: "Resources",
       LogChat: true, Debug: false, InformationPacket: true,
     }).map(([k, v]) => `${k} = ${JSON.stringify(v)}`),
     "", "[Misc]", "ImScaredOfUpdates = true", 'UpdateReminderTime = "30d"', "",
