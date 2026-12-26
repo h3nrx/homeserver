@@ -2,7 +2,7 @@
 """
 panel-agent: runs as root on the host and does what the sandboxed admin
 panel container may not: collect system stats and control the systemd units
-for Minecraft and the Discord bots.
+for Minecraft, BeamMP and the Discord bots.
 
 IPC lives in /var/lib/panel:
   commands/<id>.json   request written by the panel
@@ -46,6 +46,9 @@ OWNER_GID = 1000
 
 MC_UNIT = "minecraft.service"
 MC_CONTAINER = "minecraft"
+BEAM_UNIT = "beammp.service"
+BEAM_CONTAINER = "beammp"
+BEAM_PORT = 30814
 
 BOT_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{1,31}$")
 SEGMENT = r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}"
@@ -290,6 +293,66 @@ def mc_restart(_p=None) -> dict:
     systemctl("reset-failed", MC_UNIT)
     check(systemctl("restart", "--no-block", MC_UNIT), "Restarting the server")
     return mc_status()
+
+
+# -------------------------------- beammp --------------------------------
+def beam_info() -> dict | None:
+    """Ask the server for its public info: send "I", get a little-endian
+    int32 length and that much JSON. Empty until its first heartbeat."""
+    try:
+        with socket.create_connection(("127.0.0.1", BEAM_PORT), timeout=2) as sock:
+            sock.settimeout(2)
+            sock.sendall(b"I")
+            buf = b""
+            while len(buf) < 4 or len(buf) < 4 + int.from_bytes(buf[:4], "little"):
+                if len(buf) > 256 * 1024:
+                    return None
+                chunk = sock.recv(8192)
+                if not chunk:
+                    return None
+                buf += chunk
+        info = json.loads(buf[4:4 + int.from_bytes(buf[:4], "little")])
+        return info if isinstance(info, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def beam_status(_p=None) -> dict:
+    r = run(["docker", "inspect", "-f", "{{.State.Status}} {{.State.ExitCode}} {{.State.StartedAt}}", BEAM_CONTAINER], timeout=10)
+    container, code, started = (r.stdout.split() + ["", "", ""])[:3] if r.returncode == 0 else ("missing", "", "")
+    return {"unit": unit_state(BEAM_UNIT), "container": container, "exit": code, "started": started,
+            "info": beam_info() if container == "running" else None}
+
+
+def beam_start(_p=None) -> dict:
+    # "restart" also brings back a server that ended by itself while its unit stayed active
+    verb = "restart" if unit_state(BEAM_UNIT) == "active" else "start"
+    systemctl("reset-failed", BEAM_UNIT)
+    check(systemctl(verb, "--no-block", BEAM_UNIT), "Starting the server")
+    return {}
+
+
+def beam_stop(_p=None) -> dict:
+    check(systemctl("stop", "--no-block", BEAM_UNIT), "Stopping the server")
+    return {}
+
+
+def beam_restart(_p=None) -> dict:
+    systemctl("reset-failed", BEAM_UNIT)
+    check(systemctl("restart", "--no-block", BEAM_UNIT), "Restarting the server")
+    return {}
+
+
+def beam_command(p) -> dict:
+    """Type one line into the server's console (the pipe from beammp/boot.sh)."""
+    line = p.get("command")
+    if not isinstance(line, str) or not line.strip() or len(line) > 500 or not line.isprintable():
+        raise ValueError("That command can't be sent.")
+    r = subprocess.run(["docker", "exec", "-i", BEAM_CONTAINER, "timeout", "3", "sh", "-c", "cat > /tmp/console"],
+                       input=line + "\n", capture_output=True, text=True, timeout=10)
+    if r.returncode != 0:
+        raise ValueError("The BeamMP server is not running.")
+    return {}
 
 
 # --------------------------------- power --------------------------------
@@ -1007,6 +1070,11 @@ HANDLERS = {
     "mc_start": mc_start,
     "mc_stop": mc_stop,
     "mc_restart": mc_restart,
+    "beam_status": beam_status,
+    "beam_start": beam_start,
+    "beam_stop": beam_stop,
+    "beam_restart": beam_restart,
+    "beam_command": beam_command,
     "power": power,
     "update_install": update_install,
     "update_release": update_release,

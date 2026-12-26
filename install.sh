@@ -139,14 +139,14 @@ fi
 step "4/11  Copying the server files"
 sudo bash "$KIT/update.sh" --files-only "$KIT" || die "Copying the files didn't work."
 chmod +x "$HOMEDIR"/bio/set-password.sh "$HOMEDIR"/playit/set-secret.sh \
-  "$HOMEDIR"/minecraft/boot.sh "$HOMEDIR"/panel-agent/*.sh "$HOMEDIR"/panel-agent/agent.py "$HOMEDIR"/wallet/new-wallet.py
+  "$HOMEDIR"/minecraft/boot.sh "$HOMEDIR"/beammp/boot.sh "$HOMEDIR"/panel-agent/*.sh "$HOMEDIR"/panel-agent/agent.py "$HOMEDIR"/wallet/new-wallet.py
 ok "Files are in $HOMEDIR (Minecraft gets $MC_MEMORY RAM)"
 
 # ---------- 5. folders + permissions ----------
 step "5/11  Creating folders"
 mkdir -p "$HOMEDIR"/files/.panel "$HOMEDIR"/bots "$HOMEDIR"/music \
          "$HOMEDIR"/minecraft/control "$HOMEDIR"/minecraft/data/logs "$HOMEDIR"/minecraft/data/plugins \
-         "$HOMEDIR"/bio/panel-data "$HOMEDIR"/backups
+         "$HOMEDIR"/beammp/data "$HOMEDIR"/bio/panel-data "$HOMEDIR"/backups
 chmod 775 "$HOMEDIR"/files "$HOMEDIR"/music
 chmod 750 "$HOMEDIR"/minecraft/control
 sudo install -d -o root -g "$ME" -m 755 /var/lib/panel
@@ -314,6 +314,7 @@ echo "  Updates: in the admin panel under \"Updates\" (one click)."
 echo
 echo "  Next steps:"
 echo "   - Open the admin panel, sign in, start Minecraft"
+echo "   - Optional: BeamMP for BeamNG.drive  (admin panel, Game Servers)"
 echo "   - Optional: playit for Minecraft from outside  (bash ~/playit/set-secret.sh)"
 echo "   - Optional: create a wallet  (python3 ~/wallet/new-wallet.py - ONLY right at the laptop!)"
 echo

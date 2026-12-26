@@ -20,6 +20,10 @@ Wähle unter **Design** ein festes Hintergrundbild oder **Automatisch**, damit j
 - Plugin-Shop mit **Modrinth** und **CurseForge**
 - Spielen von unterwegs über playit.gg (optional)
 
+### BeamMP (BeamNG.drive)
+
+- Starten, stoppen, Konsole, Spieler, Mods und Einstellungen
+
 ### Discord
 
 - Python-Bots hochladen, starten, Logs lesen
@@ -78,6 +82,19 @@ Am Ende zeigt er die Adressen von Website und Admin-Panel. Einmal mit `sudo rebo
 
 </details>
 
+## BeamMP-Server
+
+Ein Multiplayer-Server für BeamNG.drive. Er ist aus, bis du ihn einrichtest.
+
+1. Erstelle einen kostenlosen Schlüssel auf [keymaster.beammp.com](https://keymaster.beammp.com) (Anmeldung mit Discord).
+2. Öffne im Admin-Panel **Spielserver → BeamMP-Server → Einstellungen**, füge den Schlüssel ein, wähle Name und Map und speichere.
+3. Klicke auf **Server starten**. Der erste Start dauert ein paar Minuten, weil der Server heruntergeladen wird.
+4. Wähle in BeamMP **Direct Connect** und gib die Heimadresse ein, die oben auf der Seite steht, Port `30814`.
+
+**Freunde von außerhalb** brauchen Port `30814` für TCP und UDP. Leite ihn entweder im Router weiter oder lege in deinem playit-Agent einen Tunnel für TCP und UDP an und trage dessen Adresse unter **Adresse für Freunde** ein. Die öffentliche Serverliste klappt nur mit weitergeleitetem Port.
+
+**Mods** (Autos und Maps als `.zip`) kommen in den Tab **Mods**. Für eine Map aus einem Mod wählst du in den Einstellungen **Map aus einem Mod** und gibst ihren Ordnernamen ein. Änderungen gelten ab dem nächsten Start. Das Panel schreibt `~/beammp/data/ServerConfig.toml`, ändere die Einstellungen deshalb nur im Panel.
+
 ## Bildstudio
 
 Öffne **Nützliche Tools → Bildstudio → Modelle**. Die erste Version ist für Linux auf x86-64 ausgelegt. Der Dienst darf bis zu zwei CPU-Kerne und 8 GiB RAM nutzen. Plane zusätzlich Speicher für die anderen Dienste ein. Auch ein kleines Modell kann beim Rechnen das RAM-Limit überschreiten.
@@ -132,7 +149,7 @@ Im Admin-Panel **Updates** öffnen und **Installieren** klicken.
 3. Nur die Teile, die sich geändert haben, werden neu gestartet.
 4. Antwortet das Panel danach nicht, wird alles **automatisch zurückgesetzt**.
 
-Ein Update fasst nie an: deine `.env`-Dateien, das Admin-Passwort, hochgeladene Dateien, Bots, Musik, die Minecraft-Welt und deine eigenen Logos.
+Ein Update fasst nie an: deine `.env`-Dateien, das Admin-Passwort, hochgeladene Dateien, Bots, Musik, die Minecraft-Welt, BeamMP-Einstellungen und -Mods und deine eigenen Logos.
 
 <details>
 <summary>Update von Hand, und Server vom alten ZIP-Kit</summary>
@@ -168,6 +185,7 @@ flowchart LR
     panel --> studio[Image Studio · CPU]
     panel -->|nur feste Aktionen| agent[Panel-Agent · root]
     agent --> mc[Minecraft · Docker]
+    agent --> beam[BeamMP · Docker]
     agent --> bots[Discord-Bots]
     agent --> screen[Laptop-Bildschirm]
   end
@@ -189,6 +207,7 @@ server/
   bio/           Website, Admin-Panel (Node), nginx, Media-Dienst (Python)
   panel-agent/   kleiner root-Helfer: systemd, Werte, Updates, Laptop-Bildschirm
   minecraft/     Paper-Server (Docker)
+  beammp/        BeamMP-Server für BeamNG.drive (Docker)
   playit/        optionaler Tunnel für Minecraft
   wallet/        Offline-Wallet-Generator (Seed nur auf Papier)
   systemd/       Dienste

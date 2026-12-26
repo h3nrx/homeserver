@@ -19,6 +19,7 @@ const RCON_HOST = process.env.RCON_HOST || "minecraft";
 const RCON_PORT = +(process.env.RCON_PORT || 25575);
 const auth = require("./auth.js");
 const passkeys = require("./passkey.js");
+const beam = require("./beammp.js");
 
 const IPC_DIR = process.env.IPC_DIR || "/ipc";
 const IPC_CMD = path.join(IPC_DIR, "commands");
@@ -495,6 +496,89 @@ async function mcRoutes(req, res, p, m) {
     // The boot script applies the reset the next time the container starts.
     if (running) await agent("mc_restart");
     return send(res, 200, { ok: true, seed: next, restarted: running });
+  }
+  fail(404, "Not found.");
+}
+
+/* =============================== BeamMP =============================== */
+async function beamLight() {
+  const s = await agent("beam_status", {}, { timeout: 8000 });
+  return { ...beam.state(s), started: Date.parse(s.started) || 0 };
+}
+async function beamSnapshot() {
+  const [{ started, ...status }, s, mods] = await Promise.all([beamLight(), beam.read(), beam.mods()]);
+  return {
+    ...status, settings: beam.visible(s), maps: beam.MAPS, mods,
+    localAddress: LOCAL_ADDRESS ? `${LOCAL_ADDRESS.split(":")[0]}:${beam.PORT}` : "",
+    // the server only reads its settings and mods when it starts
+    pending: status.state === "online" && s.changed > started,
+  };
+}
+// one change at a time, so two saves can't overwrite each other
+let beamQueue = Promise.resolve();
+function beamChange(fn) {
+  const job = beamQueue.then(async () => {
+    const s = await beam.read();
+    await fn(s);
+    s.changed = Date.now();
+    await beam.write(s);
+  });
+  beamQueue = job.catch(() => {});
+  return job;
+}
+async function beamCommand(command) {
+  if ((await beamLight()).state !== "online") fail(409, "The BeamMP server is not running.");
+  await agent("beam_command", { command });
+}
+async function beamRoutes(req, res, p, m, url) {
+  if (p === "/api/beammp" && m === "GET") return send(res, 200, await beamSnapshot());
+  if (p === "/api/beammp/logs" && m === "GET") return send(res, 200, { lines: await beam.log(LOG_LINES) });
+  if ((p === "/api/beammp/start" || p === "/api/beammp/restart") && m === "POST") {
+    const s = await beam.read();
+    if (!s.key) fail(409, "Add your BeamMP key in the settings first.");
+    await beam.write(s);
+    return send(res, 200, await agent(p.endsWith("/start") ? "beam_start" : "beam_restart"));
+  }
+  if (p === "/api/beammp/stop" && m === "POST") return send(res, 200, await agent("beam_stop"));
+  if (p === "/api/beammp/settings" && m === "POST") {
+    const body = await readJson(req);
+    if (!body || typeof body !== "object") fail(400, "Invalid JSON.");
+    await beamChange((s) => { const error = beam.merge(s, body); if (error) fail(400, error); });
+    return send(res, 200, await beamSnapshot());
+  }
+  if (p === "/api/beammp/kick" && m === "POST") {
+    const { name } = await readJson(req);
+    const { online } = await beamLight();
+    if (!online.includes(name) || /["'`\s]/.test(name) || CONTROL.test(name)) fail(400, "That player can't be kicked.");
+    await beamCommand(`kick ${name}`);
+    return send(res, 200, { ok: true });
+  }
+  if (p === "/api/beammp/console" && m === "POST") {
+    const body = await readJson(req);
+    const command = typeof body.command === "string" ? body.command.trim() : "";
+    if (!command || command.length > 500 || CONTROL.test(command)) fail(400, "That command can't be sent.");
+    // "exit" leaves the service half stopped, "lua" switches the console over for everyone
+    if (/^exit\b/i.test(command)) fail(400, "Use the Stop button to end the server.");
+    if (/^lua\b/i.test(command)) fail(400, "The Lua console isn't available here.");
+    console.log(`beammp console: ${command.slice(0, 200)}`);
+    await beamCommand(command);
+    return send(res, 200, { ok: true });
+  }
+  if (p === "/api/beammp/upload" && m === "POST") {
+    const name = cleanFileName(url.searchParams.get("name"), "");
+    if (!beam.MOD.test(name)) fail(400, "BeamNG mods are .zip files with a simple name.");
+    await ensureRoom(+req.headers["content-length"] || 0);
+    await fsp.mkdir(beam.MODS, { recursive: true });
+    await streamTo(req, path.join(beam.MODS, name), MAX_UPLOAD_BYTES);
+    await beamChange(() => {});
+    return send(res, 200, { ok: true });
+  }
+  if (p === "/api/beammp/mods/remove" && m === "POST") {
+    const { name } = await readJson(req);
+    if (!(await beam.mods()).some((x) => x.name === name)) fail(404, "That mod is already gone.");
+    await fsp.unlink(path.join(beam.MODS, name));
+    await beamChange(() => {});
+    return send(res, 200, await beamSnapshot());
   }
   fail(404, "Not found.");
 }
@@ -1152,7 +1236,7 @@ async function globalSearch(raw) {
 /* ============================== Preferences ============================== */
 // Layout of the tile pages (order + hidden tiles), shared by every device.
 const PREFS_FILE = path.join(FILES_DIR, ".panel", "prefs.json");
-const PREF_HUBS = new Set(["home", "filetools", "tools", "discord"]);
+const PREF_HUBS = new Set(["home", "games", "filetools", "tools", "discord"]);
 const TILE_ID = /^[a-z0-9-]{1,32}$/;
 async function readPrefs() {
   try { return JSON.parse(await fsp.readFile(PREFS_FILE, "utf8")); }
@@ -2964,7 +3048,7 @@ async function updateRoutes(req, res, p, m, url) {
 
 /* ============================ Overview / public ============================ */
 async function overview() {
-  const [stats, mc, bots, files, clips, music, downloads, pastes, training, wallet, grades] = await Promise.allSettled([readStats(), mcLight(), agent("bot_list"), filesSummary(), clipsSummary(), musicSummary(), downloadsSummary(), pastesSummary(), trainingSummary(), walletSummary(), gradesSummary()]);
+  const [stats, mc, beammp, bots, files, clips, music, downloads, pastes, training, wallet, grades] = await Promise.allSettled([readStats(), mcLight(), beamLight(), agent("bot_list"), filesSummary(), clipsSummary(), musicSummary(), downloadsSummary(), pastesSummary(), trainingSummary(), walletSummary(), gradesSummary()]);
   const val = (r) => (r.status === "fulfilled" ? r.value : null);
   const s = val(stats);
   const b = val(bots);
@@ -2979,6 +3063,7 @@ async function overview() {
       stale: s.stale,
     },
     minecraft: val(mc),
+    beammp: val(beammp),
     bots: b && {
       total: b.bots.length,
       running: b.bots.filter((x) => x.state === "active").length,
@@ -3808,6 +3893,7 @@ async function route(req, res) {
   if (p === "/api/overview" && m === "GET") return send(res, 200, await overview());
   if (p === "/api/stats" && m === "GET") return send(res, 200, await readStats());
   if (p === "/api/mc" || p.startsWith("/api/mc/")) return mcRoutes(req, res, p, m, url);
+  if (p === "/api/beammp" || p.startsWith("/api/beammp/")) return beamRoutes(req, res, p, m, url);
   if (p === "/api/plugins" || p.startsWith("/api/plugins/")) return pluginRoutes(req, res, p, m, url);
   if (p === "/api/search" && m === "GET") return send(res, 200, await globalSearch(url.searchParams.get("q")));
   if (p === "/api/prefs" && m === "GET") return send(res, 200, await readPrefs());

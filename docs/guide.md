@@ -20,6 +20,10 @@ Under **Design**, pick a fixed background or choose **Automatic** for a differen
 - Plugin shop with **Modrinth** and **CurseForge**
 - Plays from outside your home through playit.gg (optional)
 
+### BeamMP (BeamNG.drive)
+
+- Start, stop, console, players, mods and settings
+
 ### Discord
 
 - Upload Python bots, start them, read their logs
@@ -78,6 +82,19 @@ At the end it shows the addresses of your website and admin panel. Restart once 
 
 </details>
 
+## BeamMP server
+
+A multiplayer server for BeamNG.drive. It's off until you set it up.
+
+1. Create a free key at [keymaster.beammp.com](https://keymaster.beammp.com) (sign in with Discord).
+2. In the admin panel open **Game Servers → BeamMP Server → Settings**, paste the key, pick a name and a map and save.
+3. Click **Start server**. The first start takes a few minutes because the server is downloaded.
+4. In BeamMP choose **Direct Connect** and enter the home address shown at the top, port `30814`.
+
+**Friends from outside your home** need port `30814` for TCP and UDP. Either forward it in your router, or add a tunnel for TCP and UDP to your playit agent and enter its address under **Address for friends**. The public server list only works with a forwarded port.
+
+**Mods** (cars and maps as `.zip`) go into the **Mods** tab. For a map from a mod, choose **Map from a mod** in the settings and enter its folder name. Changes apply at the next start. The panel writes `~/beammp/data/ServerConfig.toml`, so change settings in the panel only.
+
 ## Image Studio
 
 Open **Useful Tools → Image Studio → Models**. The first release targets Linux x86-64 CPUs. Leave room for the rest of the server. Generation uses up to two CPU cores and an 8 GiB container limit. A model can fit on disk and still run out of memory.
@@ -132,7 +149,7 @@ In the admin panel, open **Updates** and click **Install**.
 3. Only the parts that changed are restarted.
 4. If the panel doesn't answer afterwards, everything is **rolled back automatically**.
 
-An update never touches your `.env` files, the admin password, uploaded files, bots, music, the Minecraft world or your own logos.
+An update never touches your `.env` files, the admin password, uploaded files, bots, music, the Minecraft world, BeamMP settings and mods or your own logos.
 
 <details>
 <summary>Updating by hand, and servers from the old ZIP kit</summary>
@@ -168,6 +185,7 @@ flowchart LR
     panel --> studio[Image Studio · CPU]
     panel -->|fixed actions only| agent[Panel agent · root]
     agent --> mc[Minecraft · Docker]
+    agent --> beam[BeamMP · Docker]
     agent --> bots[Discord bots]
     agent --> screen[Laptop screen]
   end
@@ -189,6 +207,7 @@ server/
   bio/           website, admin panel (Node), nginx, media service (Python)
   panel-agent/   small root helper: systemd, stats, updates, the laptop screen
   minecraft/     Paper server (Docker)
+  beammp/        BeamMP server for BeamNG.drive (Docker)
   playit/        optional tunnel for Minecraft
   wallet/        offline wallet generator (seed on paper only)
   systemd/       services

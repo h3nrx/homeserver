@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.8.0 - Game Servers & BeamMP · 26 Dec 2026
+
+The new **Game Servers** panel holds all game servers in one place: Minecraft moved there, and a **BeamMP server** for BeamNG.drive is new. Start and stop it, see who is playing, kick players, use the console, upload mods and change the map, name and player limit. It needs a free BeamMP key, see the [guide](https://github.com/h3nrx/homeserver/blob/main/docs/guide.md#beammp-server).
+
+<details><summary>Deutsch</summary>
+
+Das neue Panel **Spielserver** sammelt alle Spielserver an einem Ort: Minecraft ist dorthin umgezogen, und ein **BeamMP-Server** für BeamNG.drive ist neu. Du kannst ihn starten und stoppen, sehen, wer spielt, Spieler kicken, die Konsole benutzen, Mods hochladen und Map, Namen und Spielerzahl ändern. Er braucht einen kostenlosen BeamMP-Schlüssel, siehe [Anleitung](https://github.com/h3nrx/homeserver/blob/main/docs/guide.de.md#beammp-server).
+
+</details>
+
 ## 1.7.2 - Clarping runs on its own · 25 Dec 2026
 
 The sessions in the **Clarping** design now send their prompts and answer questions by themselves, so nobody has to type. They also use tokens much faster. On the laptop only Ctrl+X still does something: it brings the previous design back.

@@ -1,0 +1,27 @@
+services:
+  beammp:
+    build: .
+    image: homeserver-beammp
+    container_name: beammp
+    restart: "no"
+    stop_grace_period: 30s
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 256
+    tmpfs:
+      - /tmp:mode=1777
+    environment:
+      TZ: "__TIMEZONE__"
+    ports:
+      # Reachable directly at home. BeamMP needs TCP and UDP on the same port.
+      - "0.0.0.0:30814:30814/tcp"
+      - "0.0.0.0:30814:30814/udp"
+    volumes:
+      # Settings, log and mods. The admin panel writes the settings.
+      - ./data:/data
+      - ./boot.sh:/boot.sh:ro

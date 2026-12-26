@@ -13,7 +13,7 @@
 #  If the panel doesn't answer afterwards, everything is rolled back.
 #
 #  Never touched: .env files, passwords (panel-data), uploaded files,
-#  bots, music, the Minecraft world and your own logos.
+#  bots, music, the Minecraft world, BeamMP settings and mods, your own logos.
 # =====================================================================
 set -uo pipefail
 umask 022
@@ -208,6 +208,7 @@ apply() { # restart only what changed
     (cd "$HOMEDIR/playit" && docker compose up -d) || return 1
   fi
   if need '^minecraft/'; then echo "    Minecraft changes take effect at the next Minecraft restart."; fi
+  if need '^(beammp/|systemd/beammp\.service$)'; then echo "    BeamMP changes take effect at the next BeamMP restart."; fi
   return 0
 }
 

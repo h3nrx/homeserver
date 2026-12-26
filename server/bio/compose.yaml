@@ -44,6 +44,7 @@ services:
       IPC_DIR: /ipc
       BOTS_DIR: /bots
       FILES_DIR: /files
+      BEAM_DIR: /beammp
     volumes:
       - ./panel:/app:ro
       # Separate writable directory for atomic credential rotation.
@@ -51,6 +52,7 @@ services:
       - ../minecraft/control:/control
       - ../minecraft/data/logs:/mc/logs:ro
       - ../minecraft/data/plugins:/mc/plugins
+      - ../beammp/data:/beammp
       - /var/lib/panel:/ipc
       - __HOME__/bots:/bots
       - __HOME__/files:/files
