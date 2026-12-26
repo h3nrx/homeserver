@@ -6,9 +6,9 @@ Host your site, files, a Minecraft server and Discord bots on an old laptop.
 
 **[Set up Homeserver](#install)** · [Configuration](docs/guide.md#your-own-settings)
 
-![Twilight home screen with the horizontal service launcher and Minecraft selected](.github/assets/twilight-dashboard.jpg)
+![Admin panel with the menu on the left and the overview](.github/assets/dashboard.jpg)
 
-*Twilight with demo data.*
+*The admin panel with demo data.*
 
 ## Install
 

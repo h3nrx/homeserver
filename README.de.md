@@ -6,9 +6,9 @@ Hoste deine Website, Dateien, einen Minecraft-Server und Discord-Bots auf einem 
 
 **[Homeserver einrichten](#installieren)** · [Konfiguration](docs/guide.de.md#eigene-einstellungen)
 
-![Twilight-Startseite mit horizontaler Dienstleiste und ausgewähltem Minecraft-Server](.github/assets/twilight-dashboard.jpg)
+![Admin-Panel mit Menü links und Übersicht](.github/assets/dashboard.jpg)
 
-*Twilight mit Beispieldaten.*
+*Das Admin-Panel mit Beispieldaten.*
 
 ## Installieren
 

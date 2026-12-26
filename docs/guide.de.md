@@ -4,7 +4,7 @@
 
 ## Funktionen
 
-Wähle unter **Design** ein festes Hintergrundbild oder **Automatisch**, damit jeder Dienst sein eigenes Motiv bekommt. Auf der Twilight-Startseite wählst du einen Dienst mit Pfeiltasten, Maus oder Touch. Wähle das Symbol erneut, um den Dienst zu öffnen. Ab v1.5.1 kannst du auf jeder Unterseite über die kompakte Leiste direkt den Dienst wechseln. Das Zahnrad öffnet das Menü mit **Design** und **Updates**. Mit **Klassisch** stellst du die bisherige Kachelansicht wieder her.
+Über das Menü links erreichst du alle Bereiche. Die Übersicht zeigt, wie es dem Server geht, und startet oder stoppt deine Spielserver. Unter **Einstellungen → Design** wählst du einen Look und legst fest, welche Bereiche immer im Menü stehen. Der Rest liegt unter **Mehr**. Am Handy öffnest du das Menü oben links.
 
 ### System
 
@@ -241,8 +241,7 @@ Alles, was nur zu deinem Server gehört, steht in `/etc/homeserver/config.env`:
 
 ## Screenshots
 
-- [Twilight-Dashboard](../.github/assets/twilight-dashboard.jpg)
-- [Admin-Panel in der Kachelansicht](../.github/assets/admin.jpg)
+- [Admin-Panel](../.github/assets/dashboard.jpg)
 - [Die öffentliche Startseite](../.github/assets/start.jpg)
 - [Systemübersicht](../.github/assets/system.jpg)
 - [PDF-Vorschau, Seite für Seite](../.github/assets/pdf.jpg)

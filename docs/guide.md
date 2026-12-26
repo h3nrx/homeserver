@@ -4,7 +4,7 @@
 
 ## Features
 
-Under **Design**, pick a fixed background or choose **Automatic** for a different scene per service. On the Twilight home screen, select a service with the arrow keys, mouse or touch. Open it by selecting its icon again. Starting in v1.5.1, the compact row on every admin page lets you switch services directly. The gear menu opens **Design** and **Updates**. Choose **Classic** under **Design** to restore the original tile layout.
+The menu on the left leads to every area. The overview shows how the server is doing and starts or stops your game servers. Under **Settings → Design**, pick a look and choose which areas are always in the menu. The rest is under **More**. On a phone, open the menu with the button at the top left.
 
 ### System
 
@@ -241,8 +241,7 @@ Everything that belongs only to your server is in `/etc/homeserver/config.env`:
 
 ## Screenshots
 
-- [Twilight dashboard](../.github/assets/twilight-dashboard.jpg)
-- [Admin panel in tile view](../.github/assets/admin.jpg)
+- [Admin panel](../.github/assets/dashboard.jpg)
 - [The public start page](../.github/assets/start.jpg)
 - [System overview](../.github/assets/system.jpg)
 - [PDF preview, page by page](../.github/assets/pdf.jpg)

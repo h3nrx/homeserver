@@ -62,7 +62,23 @@ const SKIP_DIRS = new Set([".venv", "__pycache__", ".git", "node_modules"]);
 const RESERVED_TOP = new Set(["bot.log", "meta.json"]);
 const MAIN_CANDIDATES = ["main.py", "bot.py", "app.py", "index.py", "run.py"];
 
+// Sessions survive a restart, so an update doesn't sign anyone out. Only a hash
+// of each cookie is stored; a new password or passkey still ends all of them.
+const SESSIONS_FILE = path.join(path.dirname(process.env.AUTH_FILE || "/data/auth.json"), "sessions.json");
 const sessions = new Map();
+try {
+  for (const [id, exp, revision] of JSON.parse(fs.readFileSync(SESSIONS_FILE, "utf8"))) {
+    if (/^[a-f0-9]{64}$/.test(id) && exp > Date.now() && exp <= Date.now() + SESSION_MS) sessions.set(id, { exp, revision });
+  }
+} catch { /* none yet */ }
+function saveSessions() {
+  const tmp = `${SESSIONS_FILE}.tmp`;
+  try {
+    fs.writeFileSync(tmp, JSON.stringify([...sessions].map(([id, s]) => [id, s.exp, s.revision])), { mode: 0o600 });
+    fs.renameSync(tmp, SESSIONS_FILE);
+  } catch (e) { console.error("sessions not saved:", e.message); }
+}
+const sessionId = (token) => crypto.createHash("sha256").update(token).digest("hex");
 let fails = [];
 const failsByIp = new Map();
 // nginx sets X-Real-IP from the Funnel's X-Forwarded-For; the panel port is not published.
@@ -184,16 +200,17 @@ function credentials() {
 function storeCredentials(before, after) {
   try { auth.commit(before, after); }
   catch { fail(503, "Could not save credentials. Check permissions or try again."); }
-  if (auth.revision(before) !== auth.revision(after)) sessions.clear();
+  if (auth.revision(before) !== auth.revision(after)) { sessions.clear(); saveSessions(); }
 }
 function sessionInfo(req) {
-  const token = cookieToken(req);
-  const session = token && sessions.get(token);
+  const token = cookieToken(req), id = token && sessionId(token);
+  const session = id && sessions.get(id);
   if (!session) return null;
   try {
     if (session.exp > Date.now() && session.revision === auth.revision(auth.read())) return session;
   } catch { /* missing credentials invalidate access */ }
-  sessions.delete(token);
+  sessions.delete(id);
+  saveSessions();
   return null;
 }
 
@@ -255,7 +272,8 @@ async function loginRequest(req, res) {
   }
   console.log(`login ok from ${clientIp(req)}${recovered ? " (code recovery)" : ""}`);
   const token = crypto.randomBytes(32).toString("hex");
-  sessions.set(token, { exp: Date.now() + SESSION_MS, revision: auth.revision(active) });
+  sessions.set(sessionId(token), { exp: Date.now() + SESSION_MS, revision: auth.revision(active) });
+  saveSessions();
   send(res, 200, { ok: true, recovered }, { "Set-Cookie": sessionCookies(token, SESSION_MS / 1000) });
 }
 
@@ -1234,9 +1252,9 @@ async function globalSearch(raw) {
 }
 
 /* ============================== Preferences ============================== */
-// Layout of the tile pages (order + hidden tiles), shared by every device.
+// Layout of the menu and the tile pages (order + hidden), shared by every device.
 const PREFS_FILE = path.join(FILES_DIR, ".panel", "prefs.json");
-const PREF_HUBS = new Set(["home", "games", "filetools", "tools", "discord"]);
+const PREF_HUBS = new Set(["home", "menu", "games", "filetools", "tools", "discord"]);
 const TILE_ID = /^[a-z0-9-]{1,32}$/;
 async function readPrefs() {
   try { return JSON.parse(await fsp.readFile(PREFS_FILE, "utf8")); }
@@ -3863,7 +3881,7 @@ async function route(req, res) {
   }
   if (p === "/api/session" && m === "GET") return send(res, 200, { authed: isAuthed(req), twoFactor: !!credentials().passkey });
   // Progress only (no details), so the update screen can follow along while
-  // the panel restarts and the old session is gone.
+  // the panel restarts.
   if (p === "/api/update/state" && m === "GET") {
     const s = await readUpdateStatus();
     return send(res, 200, { state: s.state || "idle", step: s.step || null, to: s.to || null, version: await currentVersion() });
@@ -3887,7 +3905,8 @@ async function route(req, res) {
     return send(res, 200, { ok: true });
   }
   if (p === "/api/logout" && m === "POST") {
-    sessions.delete(cookieToken(req));
+    sessions.delete(sessionId(cookieToken(req)));
+    saveSessions();
     return send(res, 200, { ok: true }, { "Set-Cookie": sessionCookies("", 0) });
   }
   if (p === "/api/overview" && m === "GET") return send(res, 200, await overview());

@@ -2,6 +2,24 @@
 
 Every version of Homeserver, newest first.
 
+## 1.9.0 - A tidy dashboard · 26 Dec 2026
+
+- **New layout:** a menu with names on the left, one calm page next to it. On a phone, the menu opens at the top left.
+- **New overview:** CPU, memory and disk at a glance. Start and stop Minecraft and BeamMP right there.
+- **Fewer things in the way:** Radio, Training, Grade calculator and Wallet moved to **More**. Choose what is always in the menu under **Settings → Design**.
+- **You stay signed in** when the panel restarts, for example after an update. You sign in once more after this update. A sign-in still ends after 12 hours or when you change your password or passkey.
+- Background pictures and the old tile home page are gone.
+
+<details><summary>Deutsch</summary>
+
+- **Neuer Aufbau:** links ein Menü mit Namen, daneben eine ruhige Seite. Am Handy öffnest du das Menü oben links.
+- **Neue Übersicht:** CPU, Arbeitsspeicher und Festplatte auf einen Blick. Minecraft und BeamMP startest und stoppst du direkt dort.
+- **Weniger im Weg:** Radio, Training, Notenrechner und Wallet liegen jetzt unter **Mehr**. Was immer im Menü steht, wählst du unter **Einstellungen → Design**.
+- **Du bleibst angemeldet**, wenn das Panel neu startet, zum Beispiel nach einem Update. Nach diesem Update meldest du dich noch einmal an. Eine Anmeldung endet weiterhin nach 12 Stunden oder wenn du Passwort oder Passkey änderst.
+- Die Hintergrundbilder und die alte Kachel-Startseite sind weg.
+
+</details>
+
 ## 1.8.1 - BeamMP lets players in · 26 Dec 2026
 
 Players can join the **BeamMP server** now. In 1.8.0 it closed every connection right away. After the update, restart the BeamMP server once in the panel.
