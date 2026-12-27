@@ -2,6 +2,16 @@
 
 Every version of Homeserver, newest first.
 
+## 1.10.1 - Litecoin links open Blockchair · 27 Dec 2026
+
+In the **Wallet**, the Litecoin address and transactions now open on Blockchair instead of litecoinspace. The balance is still read from litecoinspace.
+
+<details><summary>Deutsch</summary>
+
+Im **Wallet** öffnen sich die Litecoin-Adresse und die Transaktionen jetzt bei Blockchair statt bei litecoinspace. Das Guthaben wird weiterhin von litecoinspace gelesen.
+
+</details>
+
 ## 1.10.0 - Clean and minimal · 27 Dec 2026
 
 - **Calmer look on every page:** big numbers, thin lines and plain icons. Color only shows the state of something or marks an area.

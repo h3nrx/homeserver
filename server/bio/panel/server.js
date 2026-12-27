@@ -3403,7 +3403,7 @@ const WALLET_FILE = path.join(FILES_DIR, ".panel", "wallet.json");
 const WALLET_HIST = path.join(FILES_DIR, ".panel", "wallet-history.json");
 const COINS = {
   btc: { name: "Bitcoin", api: "https://mempool.space/api", explorer: "https://mempool.space", gecko: "bitcoin", uri: "bitcoin" },
-  ltc: { name: "Litecoin", api: "https://litecoinspace.org/api", explorer: "https://litecoinspace.org", gecko: "litecoin", uri: "litecoin" },
+  ltc: { name: "Litecoin", api: "https://litecoinspace.org/api", explorer: "https://blockchair.com/litecoin", tx: "transaction", gecko: "litecoin", uri: "litecoin" },
 };
 const SAT = 1e8;
 let walletCache = { t: 0, data: null, running: null };
@@ -3474,7 +3474,7 @@ async function scanCoin(key, w) {
   const addr = w.receive[0];
   return {
     name: C.name, address: addr, uri: `${C.uri}:${addr}`, qr: qrSvg(`${C.uri}:${addr}`),
-    explorer: `${C.explorer}/address/${addr}`, tx_url: `${C.explorer}/tx/`,
+    explorer: `${C.explorer}/address/${addr}`, tx_url: `${C.explorer}/${C.tx || "tx"}/`,
     balance: sats / SAT, pending: pending / SAT, used: used.length, txs: list,
   };
 }
