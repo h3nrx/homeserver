@@ -2,6 +2,24 @@
 
 Every version of Homeserver, newest first.
 
+## 1.10.0 - Clean and minimal · 27 Dec 2026
+
+- **Calmer look on every page:** big numbers, thin lines and plain icons. Color only shows the state of something or marks an area.
+- **The menu folds:** Game Servers, Discord, Files and Tools open with the arrow next to them. A dot still shows when a game server is running.
+- **New overview:** one card per game server with its state, the players and Start or Stop. Your services are below.
+- **More in German:** hints in text fields and a few leftover English texts are translated.
+- **Fixed on phones:** the link field in the downloader and the icons in upload areas are no longer squashed.
+
+<details><summary>Deutsch</summary>
+
+- **Ruhigerer Look auf jeder Seite:** große Zahlen, dünne Linien und schlichte Symbole. Farbe zeigt nur noch einen Zustand oder kennzeichnet einen Bereich.
+- **Das Menü lässt sich zuklappen:** Spielserver, Discord, Dateien und Tools öffnest du mit dem Pfeil daneben. Ein Punkt zeigt trotzdem, wenn ein Spielserver läuft.
+- **Neue Übersicht:** eine Karte pro Spielserver mit Zustand, Spielern und Starten oder Stoppen. Darunter stehen deine Dienste.
+- **Mehr auf Deutsch:** Hinweise in Textfeldern und einige übrig gebliebene englische Texte sind übersetzt.
+- **Am Handy behoben:** Das Link-Feld im Downloader und die Symbole in den Upload-Feldern sind nicht mehr zusammengequetscht.
+
+</details>
+
 ## 1.9.0 - A tidy dashboard · 26 Dec 2026
 
 - **New layout:** a menu with names on the left, one calm page next to it. On a phone, the menu opens at the top left.
